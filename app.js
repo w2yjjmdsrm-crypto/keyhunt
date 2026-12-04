@@ -94,7 +94,7 @@ function confirmBox(t,p,ok,danger){return new Promise(res=>{$('#cT').textContent
 
 /* ---------- Navegación ---------- */
 const VIEWS=['inicio','coleccion','mapa','stats','destinos','logros','ajustes','mas'];
-const SUB=[];
+const SUB=['stats','logros','ajustes'];
 const wide=()=>matchMedia('(min-width:900px)').matches;
 const fromHash=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
 function show(v){const prev=cur;cur=v;VIEWS.forEach(k=>$('#v-'+k).hidden=k!==v);const sec=$('#v-'+v);if(prev!==v||!sec.classList.contains('enter')){sec.classList.remove('enter');void sec.offsetWidth;sec.classList.add('enter')}if(v==='inicio'&&!heroDone){heroDone=true;animHero()}
@@ -102,11 +102,12 @@ function show(v){const prev=cur;cur=v;VIEWS.forEach(k=>$('#v-'+k).hidden=k!==v);
   $('#navT').textContent=$('#v-'+v).dataset.t;$('#navBack').hidden=!(SUB.includes(v)&&!wide());
   if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);window.scrollTo(0,0);onScroll();updFab();placeInd();
   if(v==='mapa'&&mapMode==='mapa')loadMap();if(v==='stats')renderStats();}
-function placeInd(){const ind=$('#tabInd');if(!ind)return;const t=$$('.tab[aria-selected="true"]').find(x=>x.offsetParent!==null);if(!t){ind.classList.remove('on');return}const ti=t.querySelector('.ti')||t;
-  const first=!ind.classList.contains('on');if(first)ind.style.transition='none';ind.style.width=ti.offsetWidth+'px';ind.style.height=ti.offsetHeight+'px';ind.style.transform='translate('+(t.offsetLeft+ti.offsetLeft)+'px,'+(t.offsetTop+ti.offsetTop)+'px)';ind.classList.add('on');if(first){void ind.offsetWidth;ind.style.transition=''}}
+function placeInd(){const ind=$('#tabInd');if(!ind)return;const t=$$('.tab[aria-selected="true"]').find(x=>x.offsetParent!==null);if(!t){ind.classList.remove('on');return}const ti=t;
+  const first=!ind.classList.contains('on');if(first)ind.style.transition='none';ind.style.width=ti.offsetWidth+'px';ind.style.height=ti.offsetHeight+'px';ind.style.transform='translate('+(t.offsetLeft+(ti===t?0:ti.offsetLeft))+'px,'+(t.offsetTop+(ti===t?0:ti.offsetTop))+'px)';ind.classList.add('on');if(first){void ind.offsetWidth;ind.style.transition=''}}
 window.addEventListener('resize',placeInd);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeInd);
 function onScroll(){$('#nav').classList.toggle('sc',window.scrollY>30)}
 window.addEventListener('scroll',onScroll,{passive:true});
+try{new ResizeObserver(()=>placeInd()).observe($('.tabbar'))}catch(_){}
 window.addEventListener('hashchange',()=>{const v=fromHash();if(v!==cur)show(v)});
 $$('.tab').forEach(t=>t.addEventListener('click',()=>{if(t.dataset.v===cur)window.scrollTo({top:0,behavior:'smooth'});else show(t.dataset.v)}));
 $('#navBack').addEventListener('click',()=>show('mas'));
@@ -602,7 +603,7 @@ function checkNewAch(){if(!S||!loaded)return;const d=new Set(achs().filter(a=>a.
 function daysSince(iso){return iso?Math.floor((Date.now()-new Date(iso).getTime())/864e5):null}
 function renderMas(){if(!S)return;const L=achs();$('#mmL').textContent=`${L.filter(a=>a.done).length} de ${L.length} insignias conseguidas`;const nx=nextDest();
   $('#mmHs').textContent=S.n?`${pl(S.n,'pieza','piezas')} · ${pl(S.np,'país','países')} · ${pl(S.nc,'continente','continentes')}`:'Colección privada';
-  if($('#mmD'))$('#mmD').textContent=nx?'Primero: '+BYISO[nx.iso].n:`${pl([...dest.values()].filter(d=>!S.m.has(d.iso)).length,'país','países')} en la lista`;
+  if($('#mmS'))$('#mmS').textContent=S.n?`${pl(S.np,'país','países')} · ${pctTxt(S.pct)} del mundo`:'Se llenan al añadir llaveros';
   const ds=daysSince(meta.lastBackup);$('#mmA').textContent=ds==null?(S.n?'Sin copia de seguridad todavía':'Exportar e importar la colección'):'Última copia: '+(ds===0?'hoy':ds===1?'ayer':'hace '+ds+' días')}
 function renderAjustes(){if(!S)return;
   const ds=daysSince(meta.lastBackup);$('#aLast').textContent=meta.lastBackup?fmtD(meta.lastBackup.slice(0,10))+(meta.lastBackupItems!=null?' · '+pl(meta.lastBackupItems,'llavero','llaveros'):''):'Nunca';

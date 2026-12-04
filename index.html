@@ -145,6 +145,7 @@ svg.f{width:24px;height:24px;flex:none;fill:currentColor;stroke:none}
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+ <symbol id="f-more" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.6"/><rect x="13" y="3" width="8" height="8" rx="4" style="fill:var(--ia)"/><rect x="3" y="13" width="8" height="8" rx="2.6"/><rect x="13" y="13" width="8" height="8" rx="2.6"/></symbol>
  <symbol id="f-home" viewBox="0 0 24 24"><path d="M12 2.6c.5 0 1 .2 1.4.5l7.6 6.4c.6.5 1 1.3 1 2.1V19a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-7.4c0-.8.4-1.6 1-2.1l7.6-6.4c.4-.3.9-.5 1.4-.5z"/><rect style="fill:var(--ia)" x="9" y="13.2" width="6" height="8.8" rx="2.2"/></symbol>
  <symbol id="f-col" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.6 1.8a5.8 5.8 0 1 1 0 11.6 5.8 5.8 0 0 1 0-11.6zm0 3a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z"/><path fill-rule="evenodd" d="M13.6 9.2h4.8c.5 0 1 .2 1.3.6l2 2.2c.3.3.5.8.5 1.3v6.8a2.8 2.8 0 0 1-2.8 2.8h-6.6a2.8 2.8 0 0 1-2.8-2.8v-6.8c0-.5.2-1 .5-1.3l2-2.2c.3-.4.8-.6 1.3-.6zm2.4 2.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"/><rect style="fill:var(--ia)" x="12.6" y="16.4" width="6.8" height="2.4" rx="1.2"/></symbol>
  <symbol id="f-map" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path style="fill:var(--ia)" d="M6.2 6.8c1.4-.6 3-.4 3.8.6.7.9.2 2-.8 2.4-1 .5-1.2 1.6-.6 2.6.5.9-.2 1.9-1.3 1.8-1.4-.1-2.6-1.3-3-2.7-.5-1.8.3-3.9 1.9-4.7zM14.6 12.4c1.2-.4 2.6.1 3 1.2.4 1.2-.2 2.6-1.4 3.4-1.1.8-2.6.9-3.2-.1-.6-1 .2-1.6.4-2.5.1-.9.2-1.7 1.2-2zM15 4.6c1.1.3 2.4 1.2 2.8 2.2.3.8-.6 1.3-1.4 1-.9-.3-1.5-.9-1.9-1.7-.3-.7-.2-1.7.5-1.5z"/></symbol>
@@ -624,9 +625,9 @@ button.li{transition:background .15s}button.li:active{background:var(--card2)}
 </section>
 
 <section id="v-mas" data-t="Más" hidden>
-  <div class="lt"><span class="eb">Atajos</span><h1>Más</h1></div>
+  <div class="lt"><span class="eb">Tu progreso</span><h1>Más</h1><p>Estadísticas, logros y ajustes de la colección</p></div>
   <div class="box">
-    <button class="li" data-go="destinos"><span class="ic c"><svg class="f"><use href="#f-wish"/></svg></span><span class="tx"><span class="t">Deseos</span><span class="s" id="mmD"></span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
+    <button class="li" data-go="stats"><span class="ic c"><svg class="f"><use href="#f-stats"/></svg></span><span class="tx"><span class="t">Estadísticas</span><span class="s" id="mmS"></span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
     <button class="li" data-go="logros"><span class="ic y"><svg class="f"><use href="#f-ach"/></svg></span><span class="tx"><span class="t">Logros</span><span class="s" id="mmL"></span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
     <button class="li" data-go="ajustes"><span class="ic"><svg class="f"><use href="#f-set"/></svg></span><span class="tx"><span class="t">Ajustes</span><span class="s" id="mmA"></span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
   </div>
@@ -666,13 +667,11 @@ button.li{transition:background .15s}button.li:active{background:var(--card2)}
     <button class="tab" role="tab" data-v="inicio" aria-label="Inicio"><span class="ti"><svg aria-hidden="true"><use href="#f-home"/></svg></span><span class="tl">Inicio</span></button>
     <button class="tab" role="tab" data-v="coleccion" aria-label="Colección"><span class="ti"><svg aria-hidden="true"><use href="#f-col"/></svg></span><span class="tl">Colección</span></button>
     <button class="tab" role="tab" data-v="mapa" aria-label="Mapa"><span class="ti"><svg aria-hidden="true"><use href="#f-map"/></svg></span><span class="tl">Mapa</span></button>
-    <button class="tab" role="tab" data-v="stats" aria-label="Estadísticas"><span class="ti"><svg aria-hidden="true"><use href="#f-stats"/></svg></span><span class="tl">Estadísticas</span></button>
     <button class="tab" role="tab" data-v="destinos" aria-label="Deseos"><span class="ti"><svg aria-hidden="true"><use href="#f-wish"/></svg></span><span class="tl">Deseos</span></button>
-    <button class="tab" role="tab" data-v="logros" aria-label="Logros"><span class="ti"><svg aria-hidden="true"><use href="#f-ach"/></svg></span><span class="tl">Logros</span></button>
-    <button class="tab" role="tab" data-v="ajustes" aria-label="Ajustes"><span class="ti"><svg aria-hidden="true"><use href="#f-set"/></svg></span><span class="tl">Ajustes</span></button>
+    <button class="tab" role="tab" data-v="mas" aria-label="Más: estadísticas, logros y ajustes"><span class="ti"><svg aria-hidden="true"><use href="#f-more"/></svg></span><span class="tl">Más</span></button>
   </div>
+  <button class="fab" id="fab" data-act="add" aria-label="Añadir llavero" hidden><svg class="i"><use href="#i-plus"/></svg></button>
 </nav>
-<button class="fab" id="fab" data-act="add" aria-label="Añadir llavero" hidden><svg class="i"><use href="#i-plus"/></svg></button>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastB" hidden>Deshacer</button></div>
 <style>
 .kc{position:fixed;inset:0;z-index:92;display:grid;place-items:center;background:rgba(18,32,26,.42);opacity:0;transition:opacity .3s ease;padding:24px;cursor:pointer;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
@@ -794,6 +793,114 @@ button.li{transition:background .15s}button.li:active{background:var(--card2)}
 .pacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pacts .btn,.pacts label.btn{min-height:50px;font-size:14.5px}
 .pacts .wide{grid-column:1/-1}
+
+/* ============ LIQUID GLASS ============
+   Superficies de cristal translúcido sobre un fondo de luz de color (amarillo, salvia y coral de la marca).
+   El cristal de la barra, la cabecera, las hojas y los avisos difumina lo que pasa por detrás; las tarjetas
+   de las listas son translúcidas sin difuminado para que el iPhone vaya fluido con muchas piezas. */
+:root{
+  --glass:light-dark(rgba(255,255,255,.56),rgba(26,44,35,.58));
+  --glass2:light-dark(rgba(255,255,255,.38),rgba(255,255,255,.07));
+  --glassHi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.22));
+  --rim:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14));
+  --rimLo:light-dark(rgba(30,58,44,.10),rgba(0,0,0,.35));
+  --stroke:var(--rim);
+  --card:var(--glass);--card2:var(--glass2);
+  --sh:0 10px 30px -14px light-dark(rgba(30,58,44,.30),rgba(0,0,0,.7)),inset 0 1px 0 var(--glassHi),inset 0 -1px 0 var(--rimLo);
+  --sh2:0 18px 44px -18px light-dark(rgba(30,58,44,.40),rgba(0,0,0,.8)),inset 0 1px 0 var(--glassHi),inset 0 -1px 0 var(--rimLo);
+  --blur:blur(22px) saturate(185%);
+  --spec:linear-gradient(165deg,light-dark(rgba(255,255,255,.55),rgba(255,255,255,.10)) 0%,rgba(255,255,255,0) 42%);
+}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(38% 28% at 10% 6%,light-dark(rgba(255,212,59,.62),rgba(255,212,59,.16)),transparent 70%),
+   radial-gradient(42% 30% at 96% 26%,light-dark(rgba(143,174,132,.62),rgba(143,174,132,.20)),transparent 70%),
+   radial-gradient(46% 32% at 6% 70%,light-dark(rgba(255,122,89,.36),rgba(255,122,89,.14)),transparent 72%),
+   radial-gradient(40% 30% at 92% 92%,light-dark(rgba(255,212,59,.40),rgba(143,174,132,.14)),transparent 70%),
+   radial-gradient(30% 22% at 55% 48%,light-dark(rgba(220,233,210,.55),rgba(30,58,44,.30)),transparent 75%);
+  filter:saturate(1.05)}
+
+/* --- superficies --- */
+.box,.card,.cat,.wishc,.hempty,.minfo,.scard,.bdg,.phbox,.label,.mz,.estop button,.x,.addp,.pt,.row-c .th,.mph button{
+  border-width:1px!important;background:var(--spec),var(--glass)!important;box-shadow:var(--sh)}
+.hempty,.minfo,.label{box-shadow:var(--sh2)}
+.box,.hempty,.minfo,.phbox,.label,.mz,.sheet,.x{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.li{border-top:1px solid var(--line)}
+.chip,.seg,.search,.btn,.pill,.ib,.sw,.tg,.stc,.lt .eb,.wtag,.cnt,.bdg .pr,.row-c .no2,.phhead .c5,.warn,.stbox{border-width:1px!important}
+.chip,.seg,.search,.btn,.pill{background:var(--spec),var(--glass)!important;box-shadow:var(--sh);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.chip[aria-pressed="true"]{background:var(--spec),var(--forest)!important;color:var(--yel)!important}
+.btn.p{background:var(--spec),light-dark(rgba(30,58,44,.92),rgba(255,212,59,.92))!important;color:light-dark(var(--yel),#1E3A2C)!important;border-color:rgba(255,255,255,.25)!important}
+.ib{background:var(--spec),rgba(255,212,59,.88)!important;box-shadow:var(--sh)}
+.pb,.prog,.hb .bar{border-width:1px!important}
+.pick{border-width:2px!important;border-color:light-dark(rgba(30,58,44,.30),rgba(255,255,255,.25))!important;background:var(--spec),light-dark(rgba(255,239,176,.55),rgba(255,212,59,.10))!important}
+.sw{background:var(--glass2)!important}.sw:checked{background:var(--sage)!important}
+.sw::after{border-width:1px!important;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+
+/* superficies de color: cristal tintado */
+.hero{background:var(--spec),light-dark(rgba(255,212,59,.86),rgba(255,212,59,.82))!important;border-width:1px!important;box-shadow:var(--sh2);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.dhero{background:var(--spec),rgba(255,122,89,.86)!important;border-width:1px!important;box-shadow:var(--sh2)}
+.bk{background:var(--spec),rgba(255,212,59,.82)!important;border-width:1px!important;box-shadow:var(--sh)}
+.tile{background:var(--spec),light-dark(rgba(220,233,210,.78),rgba(143,174,132,.30))!important;border-width:1px!important}
+.tile.c{background:var(--spec),rgba(255,122,89,.80)!important}
+.mile,.shero,.ach-h{background:var(--spec),light-dark(rgba(30,58,44,.90),rgba(30,58,44,.75))!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:var(--sh2)}
+.mile .pb,.ach-h .bar{border:1px solid rgba(255,255,255,.18)!important;background:rgba(255,255,255,.12)!important}
+.ic{border-width:1px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.mapc{border-width:1px!important;box-shadow:var(--sh2)}
+.cel .cc{border-width:1px!important;background:var(--spec),rgba(255,212,59,.92)!important;box-shadow:0 30px 60px -20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.8)}
+
+/* al pulsar: el cristal se hunde un poco en vez de desplazarse */
+.btn:active,.card:active,.tile:active,.ib:active,.wishc:active{transform:scale(.97)!important;box-shadow:var(--sh)!important}
+.card:hover{transform:translateY(-2px)!important;box-shadow:var(--sh2)!important}
+.card,.tile,.btn,.wishc{transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
+
+/* --- cabecera de cristal al desplazar --- */
+.nav{border-bottom:0!important;transition:background .25s,box-shadow .25s}
+.nav.sc{background:light-dark(rgba(255,248,232,.55),rgba(18,32,26,.55))!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 1px 0 var(--rim),0 8px 24px -16px rgba(30,58,44,.35)}
+
+/* --- hojas y ventanas --- */
+.ov{background:rgba(18,32,26,.28)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet{background:var(--spec),light-dark(rgba(255,250,240,.78),rgba(22,38,30,.80))!important;border:1px solid var(--rim)!important;border-bottom:0!important;box-shadow:0 -10px 40px -10px rgba(30,58,44,.30),inset 0 1px 0 var(--glassHi)!important}
+@media (min-width:700px){.sheet{border-bottom:1px solid var(--rim)!important;box-shadow:0 30px 60px -20px rgba(30,58,44,.40),inset 0 1px 0 var(--glassHi)!important}}
+.grab{background:light-dark(rgba(30,58,44,.35),rgba(255,255,255,.35))!important;opacity:1!important}
+.toast{background:light-dark(rgba(30,58,44,.82),rgba(255,248,232,.16))!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,.18);box-shadow:0 16px 36px -14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.toast button{border:1px solid rgba(255,255,255,.4)!important}
+
+/* --- barra de navegación: cápsula flotante de cristal con 5 secciones + botón de añadir --- */
+.dock{gap:10px;align-items:center;padding:0 12px}
+.tabbar{width:min(calc(100% - 0px),440px);padding:6px;border-radius:30px;
+  background:var(--spec),light-dark(rgba(255,255,255,.55),rgba(26,44,35,.55))!important;border:1px solid var(--rim)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
+  box-shadow:0 18px 40px -16px light-dark(rgba(30,58,44,.45),rgba(0,0,0,.8)),inset 0 1px 0 var(--glassHi),inset 0 -1px 0 var(--rimLo)!important}
+.tab{flex:1 1 0;color:light-dark(#1E3A2C,#FFF4E0);gap:3px;padding:6px 0 5px;border-radius:22px}
+.tab .ti{width:44px!important;height:30px}
+.tab svg{width:24px!important;height:24px!important;opacity:.82}
+.tab .tl{font-size:10.5px!important;letter-spacing:0!important;font-weight:700;opacity:.82}
+.tab[aria-selected="true"] svg,.tab[aria-selected="true"] .tl{opacity:1}
+.tab[aria-selected="true"]{color:#1E3A2C}
+.tab-ind{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),rgba(255,212,59,.92)!important;border-radius:20px!important;
+  box-shadow:0 6px 16px -6px rgba(180,140,0,.55),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(0,0,0,.08)!important}
+.fab{position:relative!important;right:auto!important;bottom:auto!important;flex:none;width:58px!important;height:58px!important;border-radius:50%!important;transform:none!important;
+  pointer-events:auto;border:1px solid rgba(255,255,255,.55)!important;color:#1E3A2C!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),rgba(255,122,89,.92)!important;
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  box-shadow:0 14px 30px -12px rgba(200,70,40,.6),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(0,0,0,.08)!important;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.fab:active{transform:scale(.92)!important}
+.fab svg{width:26px!important;height:26px!important}
+@media (prefers-reduced-transparency:reduce){
+  :root{--glass:light-dark(rgba(255,253,248,.97),rgba(27,44,35,.97));--glass2:light-dark(#F7EBD3,#22362B)}
+  .tabbar,.sheet,.toast,.nav.sc{background:light-dark(#FFFDF8,#1B2C23)!important}
+}
+
+/* detalles de cristal en piezas pequeñas */
+.tab[aria-selected=true] .tl{color:#1E3A2C!important}
+.tab[aria-selected=true] .ti{background:transparent}
+.hero .side div{background:var(--spec),rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 8px 18px -10px rgba(120,90,0,.45),inset 0 1px 0 #fff!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hero .side div:nth-child(2){background:var(--spec),rgba(255,122,89,.85)!important}
+.hero .bar{background:rgba(255,255,255,.6)!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.dhero .lb,.cel .lb,.pt .pm,.label .top .no{border-width:1px!important;border-color:rgba(30,58,44,.25)!important}
+.fr{border-top-width:1px!important}
+@media (max-width:374px){.dock{gap:8px;padding:0 8px}.fab{width:52px!important;height:52px!important}.tabbar{padding:5px}.tab .ti{width:34px!important}.tab .tl{font-size:9.4px!important}.tab svg{width:22px!important;height:22px!important}}
 </style>
 
 <div class="ov" id="ovF" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fT">
