@@ -901,6 +901,16 @@ body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none
 .dhero .lb,.cel .lb,.pt .pm,.label .top .no{border-width:1px!important;border-color:rgba(30,58,44,.25)!important}
 .fr{border-top-width:1px!important}
 @media (max-width:374px){.dock{gap:8px;padding:0 8px}.fab{width:52px!important;height:52px!important}.tabbar{padding:5px}.tab .ti{width:34px!important}.tab .tl{font-size:9.4px!important}.tab svg{width:22px!important;height:22px!important}}
+
+/* botón «+»: flota encima de la barra, alineado a su borde derecho; la barra mantiene siempre el mismo tamaño */
+.dock{gap:0!important;padding:0!important}
+main{padding-bottom:calc(var(--bot) + 150px)!important}
+.toast{bottom:calc(var(--bot) + 152px)!important}
+.tabbar{width:min(calc(100% - 24px),440px)!important;flex:none!important}
+.fab{position:absolute!important;right:max(12px,calc(50% - 220px))!important;bottom:calc(100% + 12px)!important;left:auto!important;
+  width:50px!important;height:50px!important}
+.fab svg{width:23px!important;height:23px!important}
+@media (max-width:374px){.tabbar{width:calc(100% - 16px)!important}.fab{right:8px!important;width:46px!important;height:46px!important}}
 </style>
 
 <div class="ov" id="ovF" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fT">
