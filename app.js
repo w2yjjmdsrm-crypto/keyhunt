@@ -363,7 +363,7 @@ function buildMap(){
   let h='';const have=new Set();
   for(const k in MAP.paths){const iso=KEYFIX[k]||k.toUpperCase(),d=MAP.paths[k]&&MAP.paths[k].path;if(typeof d!=='string')continue;have.add(iso);h+=`<path d="${esc(d)}" data-i="${esc(iso)}"><title>${esc(BYISO[iso]?BYISO[iso].n:TERR[iso]||MAP.paths[k].name||iso)}</title></path>`}
   for(const iso in MICRO){if(have.has(iso)||!(BYISO[iso]||TERR[iso]))continue;const[x,y]=proj(MICRO[iso][0],MICRO[iso][1]);h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" data-i="${iso}"><title>${esc(BYISO[iso]?BYISO[iso].n:TERR[iso])}</title></circle>`}
-  const c=$('#mapc');$('#mMsg').hidden=true;c.querySelector('svg')?.remove();
+  const c=$('#mapc');$('#mMsg').hidden=true;document.getElementById('msvg')?.remove();
   c.insertAdjacentHTML('afterbegin',`<svg id="msvg" viewBox="${VB0.join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa del mundo con los países de la colección">${h}</svg>`);
   mapBuilt=true;bindMap();colorMap();if(lc)focusCont(lc);
 }
