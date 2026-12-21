@@ -102,21 +102,21 @@ function show(v){const prev=cur;cur=v;VIEWS.forEach(k=>$('#v-'+k).hidden=k!==v);
   $('#navT').textContent=$('#v-'+v).dataset.t;$('#navBack').hidden=!(SUB.includes(v)&&!wide());
   if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);window.scrollTo(0,0);onScroll();updFab();placeInd();
   if(v==='mapa'&&mapMode==='mapa')loadMap();if(v==='stats')renderStats();}
-function placeInd(){const ind=$('#tabInd');if(!ind)return;const t=$$('.tab[aria-selected="true"]').find(x=>x.offsetParent!==null);if(!t){ind.classList.remove('on');return}const ti=document.documentElement.dataset.style==='confort'?(t.querySelector('.ti')||t):t;
+function placeInd(){const ind=$('#tabInd');if(!ind)return;const t=$$('.tab[aria-selected="true"]').find(x=>x.offsetParent!==null);if(!t){ind.classList.remove('on');return}const ti=document.documentElement.dataset.style==='liquid'?t:(t.querySelector('.ti')||t);
   const first=!ind.classList.contains('on');if(first)ind.style.transition='none';ind.style.width=ti.offsetWidth+'px';ind.style.height=ti.offsetHeight+'px';ind.style.transform='translate('+(t.offsetLeft+(ti===t?0:ti.offsetLeft))+'px,'+(t.offsetTop+(ti===t?0:ti.offsetTop))+'px)';ind.classList.add('on');if(first){void ind.offsetWidth;ind.style.transition=''}}
 window.addEventListener('resize',placeInd);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeInd);
 function onScroll(){$('#nav').classList.toggle('sc',window.scrollY>30)}
 window.addEventListener('scroll',onScroll,{passive:true});
 try{new ResizeObserver(()=>placeInd()).observe($('.tabbar'))}catch(_){}
 /* ---------- Estilo de la app: Liquid (cristal) o Confort (el de versiones anteriores) ---------- */
-function applyStyle(v,save){v=v==='confort'?'confort':'liquid';const el=document.getElementById('sLiquid');if(el)el.media=v==='liquid'?'all':'not all';
+function applyStyle(v,save){v=v==='confort'||v==='liquid'?v:'diario';const el=document.getElementById('sLiquid'),dr=document.getElementById('sDiario');if(el)el.media=v==='liquid'?'all':'not all';if(dr)dr.media=v==='diario'?'all':'not all';
   document.documentElement.dataset.style=v;$$('#styleMenu [data-style]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===v)));
-  if(save)try{localStorage.setItem('kh-style',v)}catch(_){}
+  if(save)try{localStorage.setItem('kh-style2',v)}catch(_){}
   const ind=$('#tabInd');if(ind){ind.style.transition='none';placeInd();void ind.offsetWidth;ind.style.transition=''}}
 function styleMenu(open){const m=$('#styleMenu'),b=$('#styleBtn');m.hidden=!open;b.setAttribute('aria-expanded',String(open))}
 applyStyle(document.documentElement.dataset.style);
 $('#styleBtn').addEventListener('click',e=>{e.stopPropagation();styleMenu($('#styleMenu').hidden)});
-$('#styleMenu').addEventListener('click',e=>{const b=e.target.closest('[data-style]');if(!b)return;e.stopPropagation();applyStyle(b.dataset.style,true);setTimeout(()=>styleMenu(false),180);toast(b.dataset.style==='liquid'?'Estilo Liquid':'Estilo Confort')});
+$('#styleMenu').addEventListener('click',e=>{const b=e.target.closest('[data-style]');if(!b)return;e.stopPropagation();applyStyle(b.dataset.style,true);setTimeout(()=>styleMenu(false),180);toast({liquid:'Estilo Liquid',confort:'Estilo Confort',diario:'Estilo Diario'}[b.dataset.style])});
 document.addEventListener('click',e=>{if(!$('#styleMenu').hidden&&!e.target.closest('#styleMenu,#styleBtn'))styleMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#styleMenu').hidden)styleMenu(false)});
 window.addEventListener('hashchange',()=>{const v=fromHash();if(v!==cur)show(v)});
@@ -129,9 +129,10 @@ function goPais(k){paisF=k;filt='todos';contF='';show('coleccion');renderColecci
 /* ---------- Render general ---------- */
 function render(){S=compute();renderInicio();renderColeccion();renderMapa();renderDestinos();renderLogros();renderAjustes();renderMas();if(cur==='stats')renderStats()}
 const EST={roto:['broken','Roto'],perdido:['lost','Perdido']};
-function cardH(i){const n=S&&S.no.get(i.id);return`<button class="card${i.id===justId?' just':''}${i.estado!=='ok'?' '+i.estado:''}" data-id="${esc(i.id)}"><div class="ph">${i.fotos[0]?`<img src="${url(i.fotos[0])}" alt="" loading="lazy">`:ICO}${n?`<span class="no">${NO(n)}</span>`:''}${i.fotos.length>1?`<span class="nph">${I('cam')}${i.fotos.length}</span>`:''}${i.fav?`<span class="fv" aria-label="Favorito">${I('star')}</span>`:''}${EST[i.estado]?`<span class="est ${i.estado}">${I(EST[i.estado][0])}${EST[i.estado][1]}</span>`:''}</div><div class="tx"><h3>${esc(i.nombre)}</h3><div class="pl">${i.p?`<span class="flagI">${flag(i.p.iso)}</span>`:''}<span>${esc(i.pais||'Origen sin indicar')}</span></div></div></button>`}
+function cardH(i){const n=S&&S.no.get(i.id);return`<button class="card${i.id===justId?' just':''}${i.estado!=='ok'?' '+i.estado:''}" data-id="${esc(i.id)}"><div class="ph">${i.fotos[0]?`<img src="${url(i.fotos[0])}" alt="" loading="lazy">`:ICO}${n?`<span class="no">${NO(n)}</span>`:''}${i.fotos.length>1?`<span class="nph">${I('cam')}${i.fotos.length}</span>`:''}${i.fav?`<span class="fv" aria-label="Favorito">${I('star')}</span>`:''}${EST[i.estado]?`<span class="est ${i.estado}">${I(EST[i.estado][0])}${EST[i.estado][1]}</span>`:''}</div><div class="tx"><h3>${esc(i.nombre)}</h3><div class="pl">${i.p?`<span class="flagI">${flag(i.p.iso)}</span>`:''}<span>${esc(i.pais||'Origen sin indicar')}</span></div>${(i.ciudad||i.fecha)?`<span class="ex" hidden>${esc([i.ciudad,i.fecha?fmtD(i.fecha):''].filter(Boolean).join(' · '))}</span>`:''}</div></button>`}
 function rowH(i){const n=S.no.get(i.id);return`<button class="row-c${i.id===justId?' just':''}${i.estado!=='ok'?' '+i.estado:''}" data-id="${esc(i.id)}"><span class="th">${i.fotos[0]?`<img src="${url(i.fotos[0])}" alt="" loading="lazy">`:ICO}</span><span class="tx"><b>${esc(i.nombre)}</b><span class="s">${i.p?flag(i.p.iso)+' ':''}${esc(place(i)||'Origen sin indicar')}</span><span class="s">${EST[i.estado]?`<span class="estt">${EST[i.estado][1]}</span> · `:''}${esc([ORIG[i.origen],fmtD(i.fecha)].filter(Boolean).join(' · '))}</span></span><span class="rt"><span class="no2">${NO(n)}</span>${i.fav?'<svg class="i st"><use href="#i-star"/></svg>':''}</span></button>`}
-document.addEventListener('click',e=>{const c=e.target.closest('.card[data-id],.row-c[data-id],.mph button[data-id],.hang[data-id]');if(!c)return;if(typeof KHX!=='undefined')KHX.openDetailVT(c.dataset.id,c);else openDetail(c.dataset.id)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-favs]')){filt='fav'}},true);
+document.addEventListener('click',e=>{const c=e.target.closest('.card[data-id],.row-c[data-id],.mph button[data-id],.hang[data-id],.memc[data-id]');if(!c)return;if(typeof KHX!=='undefined')KHX.openDetailVT(c.dataset.id,c);else openDetail(c.dataset.id)});
 const numPrev=new Map();let heroDone=false;
 function setNum(sel,v){const el=$(sel);const from=numPrev.has(sel)?numPrev.get(sel):0;numPrev.set(sel,v);if(reduce()||from===v||cur!=='inicio'){el.textContent=v;return}
   const t0=performance.now(),d=900,st=t=>{const p=Math.min(1,(t-t0)/d),e2=1-Math.pow(1-p,3);el.textContent=Math.round(from+(v-from)*e2);if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
@@ -140,7 +141,10 @@ function animHero(){const b=$('#dBar');if(!b)return;b.style.transition='none';b.
 function renderInicio(){
   const s=S,has=s.n>0;if(typeof KHX!=='undefined')KHX.renderBackup();
   $('#dMain').hidden=!has&&loaded&&!!db;$('#dEmpty').hidden=!(loaded&&!has&&db);
-  $('#hSub').textContent=has?pl(s.n,'pieza','piezas')+' y subiendo':'Colección de llaveros';
+  const own=typeof meta.owner==='string'?meta.owner.trim():'Cherchi';$('#hTitle').textContent=own?`La colección de ${own}`:'Mis llaveros';
+  $('#hSub').textContent=has?`${pl(s.n,'llavero','llaveros')} de ${pl(s.np,'país','países')}`:'Cada llavero, un viaje que recordar';
+  const favs=items.filter(i=>i.fav&&i.estado==='ok').sort((a,b)=>String(b.fecha||b.creado).localeCompare(String(a.fecha||a.creado))).slice(0,5);
+  $('#dFavW').hidden=!favs.length;$('#dFav').innerHTML=favs.map(i=>{const f=i.fotos[0],st=i.notas||i.observaciones||'';return`<button class="memc" data-id="${esc(i.id)}"><span class="mp">${f?`<img src="${url(f)}" alt="" loading="lazy">`:ICO}</span><span class="st" aria-label="Favorito">${I('star')}</span><span class="mt"><b>${esc(i.nombre)}</b><span class="ms">${i.p?flag(i.p.iso)+' ':''}${esc([place(i),i.fecha?fmtD(i.fecha):''].filter(Boolean).join(' · ')||'Origen sin indicar')}</span>${st?`<q>${esc(st)}</q>`:''}</span></button>`}).join('');
   $('#dTotL').textContent=s.n===1?'llavero':'llaveros';
   setNum('#dTot',s.n);$('#dPai').textContent=s.np;$('#dCon').textContent=s.nc;
   $('#dPct').textContent=pctTxt(s.pct);$('#dOf').textContent=`${s.np} de ${TOTAL} países`;$('#dBar').style.width=heroPct()+'%';
@@ -621,7 +625,7 @@ function renderMas(){if(!S)return;const L=achs();$('#mmL').textContent=`${L.filt
 function renderAjustes(){if(!S)return;
   const ds=daysSince(meta.lastBackup);$('#aLast').textContent=meta.lastBackup?fmtD(meta.lastBackup.slice(0,10))+(meta.lastBackupItems!=null?' · '+pl(meta.lastBackupItems,'llavero','llaveros'):''):'Nunca';
   $('#aDlNote').textContent=!dl?'Este dispositivo no permite descargar archivos desde aquí: abre la app en el navegador o en el ordenador para crear copias.':(S.n&&(ds==null||ds>30)?'Recomendado: crea una copia completa y guárdala en Archivos, iCloud o el ordenador.':'');
-  $('#pMon').value=meta.moneda||'EUR';$('#pMon').disabled=!canWrite;const ac=$('#iAutoCut');ac.checked=autoCutOn();ac.disabled=!canWrite||!sample;$('#aCutNote').textContent=!sample?'No disponible en este dispositivo o sin permiso: las fotos se guardan tal cual.':'Al añadir una foto, Claude localiza el llavero y se guarda solo el llavero, con fondo transparente. Desde cada foto puedes volver al original.';
+  $('#pMon').value=meta.moneda||'EUR';$('#pMon').disabled=!canWrite;const ow=$('#iOwner');if(document.activeElement!==ow)ow.value=typeof meta.owner==='string'?meta.owner:'Cherchi';ow.disabled=!canWrite;const ac=$('#iAutoCut');ac.checked=autoCutOn();ac.disabled=!canWrite||!sample;$('#aCutNote').textContent=!sample?'No disponible en este dispositivo o sin permiso: las fotos se guardan tal cual.':'Al añadir una foto, Claude localiza el llavero y se guarda solo el llavero, con fondo transparente. Desde cada foto puedes volver al original.';
   const old=items.filter(i=>i.v<SCHEMA).length,nf=new Set(items.flatMap(i=>i.fotos)).size;
   $('#aAudit').innerHTML=`<div class="fr"><span>Registros</span><div>Guardados en este dispositivo, dentro de la app. ${pl(S.n,'llavero','llaveros')} y ${pl(dest.size,'destino','destinos')}.</div></div>
    <div class="fr"><span>Fotos</span><div>Guardadas en este dispositivo, dentro de la app. ${pl(nf,'foto','fotos')} en uso.</div></div>
@@ -631,6 +635,7 @@ function renderAjustes(){if(!S)return;
    <div class="fr"><span>Versión de los datos</span><div>Formato ${SCHEMA}. ${old?pl(old,'registro sigue','registros siguen')+' en el formato anterior: se leen igual y se actualizan al editarlos.':'Todos los registros están al día.'}${old&&canWrite?' <button class="btn sm" id="bMig" style="margin-top:8px">Actualizar ahora</button>':''}</div></div>
    <div class="fr"><span>Límites</span><div>Los del espacio libre del dispositivo.</div></div>`;
 }
+$('#iOwner').addEventListener('change',async e=>{const v=e.target.value.trim().slice(0,40);try{await writeMeta({owner:v});toast(v?`Portada: «La colección de ${v}»`:'Portada: «Mis llaveros»')}catch(_){toast('No se pudo guardar')}});
 $('#iAutoCut').addEventListener('change',async e=>{try{await writeMeta({autoCut:e.target.checked});toast(e.target.checked?'Se quitará el fondo de las fotos nuevas':'Las fotos nuevas se guardarán tal cual')}catch(_){e.target.checked=!e.target.checked;toast('No se pudo guardar')}});
 $('#pMon').addEventListener('change',async e=>{try{await writeMeta({moneda:e.target.value});toast('Moneda guardada')}catch(_){toast('No se pudo guardar')}});
 $('#aAudit').addEventListener('click',async e=>{if(e.target.id!=='bMig')return;const b=e.target;b.disabled=true;let n=0;
