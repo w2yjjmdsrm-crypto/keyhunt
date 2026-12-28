@@ -1488,6 +1488,13 @@ html.no3d .hud-zoom{display:none}
 
 .hud-arr{top:auto!important;bottom:150px}
 html.onepage .hud-arr{display:none}
+
+/* ficha y recompensas: el contenido de detrás se oculta para que nada asome por arriba */
+html.cine main,html.cine .dock,html.cine .nav,html.rew main,html.rew .dock,html.rew .nav{visibility:hidden}
+html.cine body,html.rew body{background:#F9F5F0!important}
+/* campos del formulario: integrados en su fila, sin cajas */
+.fr input,.fr select{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.fr.ta textarea,.fr textarea{background:transparent!important;border:0!important;box-shadow:none!important}
 </style>
 
 <script src="runtime-local.js"></script>

@@ -1,7 +1,7 @@
 /* KEYHUNT · service worker
    - Sirve las fotos guardadas en el dispositivo en «_blob/<id>».
    - Guarda la app para que abra al instante y funcione sin conexión. */
-const VERSION='keyhunt-202612281824';
+const VERSION='keyhunt-202612281947';
 const SHELL=['./','index.html','app.js','world.js','assets4/fondo-noche.webp','data.js','runtime-local.js','vendor/jszip.min.js','manifest.webmanifest',
   'ilustracion.webp','logo.webp','celebracion.gif','celebracion-fija.png','icon-180.png','icon-192.png','icon-512.png','favicon.png','favicon-32.png'];
 
