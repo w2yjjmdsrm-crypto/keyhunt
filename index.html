@@ -363,6 +363,7 @@ button.li{transition:background .15s}button.li:active{background:var(--card2)}
     <div class="bkr" id="dBack" hidden role="status"><span class="bi"><svg class="i"><use href="#i-shield"/></svg></span><div class="btx"><b class="bt"></b><span class="bs"></span>
       <div class="bb"><button class="btn p sm" data-bk="go"><svg class="i"><use href="#i-down"/></svg>Crear copia</button><button class="btn sm" data-bk="later">Más tarde</button></div></div></div>
     <div id="dRecW" hidden><div class="sec"><h2>Recién llegados</h2><button data-go="coleccion">Ver todos<svg class="i"><use href="#i-chev"/></svg></button></div><div class="strip" id="dRec"></div></div>
+    <div id="dVitW" hidden><div class="sec"><h2>Mi vitrina</h2><button data-govit="1">Abrir la vitrina<svg class="i"><use href="#i-chev"/></svg></button></div><div class="vmini" id="dVit"></div></div>
     <div id="dFavW" hidden><div class="sec"><h2>Recuerdos destacados</h2><button data-go="coleccion" data-favs>Ver favoritos</button></div><div class="mem" id="dFav"></div></div>
     <div class="sec" id="dTwoH" hidden><h2>A por más</h2></div>
     <div class="duo" id="dTwo"></div>
@@ -485,6 +486,7 @@ button.li{transition:background .15s}button.li:active{background:var(--card2)}
     </div>
     <div class="leg"><span><i style="background:var(--yel)"></i>En la colección</span><span><i style="background:var(--coral)"></i>Deseos</span><span><i style="background:light-dark(#FFF4E0,#3A4D41)"></i>Pendiente</span></div>
     <div id="mInfo"></div>
+    <div id="mPass"></div>
   </div>
   <div id="mListW" hidden>
     <div class="srow"><label class="sf"><svg class="i"><use href="#i-search"/></svg><input class="search" id="lq" type="search" placeholder="Buscar país" aria-label="Buscar país" enterkeyhint="search" autocomplete="off"></label></div>
@@ -639,13 +641,23 @@ button.li{transition:background .15s}button.li:active{background:var(--card2)}
   <div class="sec"><h2>Datos y almacenamiento</h2></div>
   <div class="box audit" id="aAudit"></div>
   <div class="sec"><h2>Acerca de</h2></div>
-  <div class="box wl"><div class="fr"><span>Versión</span><b>2.1</b></div><div class="fr"><span>Mapa</span><b style="font-weight:600;font-size:14px">jsVectorMap · Natural Earth</b></div></div>
+  <div class="box wl"><div class="fr"><span>Versión</span><b>3.0</b></div><div class="fr"><span>Mapa</span><b style="font-weight:600;font-size:14px">jsVectorMap · Natural Earth</b></div></div>
+</section>
+
+<section id="v-diario" data-t="Cronología" hidden>
+  <div class="lt"><span class="eb">Diario de la colección</span><h1>Cronología</h1><p id="tSub"></p></div>
+  <div class="srow"><label class="sf"><svg class="i"><use href="#i-search"/></svg><input class="search" id="tq" type="search" placeholder="Buscar en la cronología" aria-label="Buscar en la cronología" enterkeyhint="search" autocomplete="off"></label></div>
+  <div class="hs" id="tYears" role="group" aria-label="Filtrar por año"></div>
+  <div id="tBody"></div>
+  <p class="tnote" id="tNote" hidden></p>
 </section>
 
 <section id="v-mas" data-t="Más" hidden>
   <div class="lt"><span class="eb">Tu progreso</span><h1>Más</h1><p>Estadísticas, logros y ajustes de la colección</p></div>
   <div class="box">
     <button class="li" data-act="shareCol"><span class="ic y"><svg class="i"><use href="#i-share"/></svg></span><span class="tx"><span class="t">Compartir mi colección</span><span class="s">Una imagen con tus números y tus mejores piezas</span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
+    <button class="li" data-go="diario"><span class="ic g"><svg class="i"><use href="#i-doc"/></svg></span><span class="tx"><span class="t">Cronología</span><span class="s" id="mmD">Tus llaveros en el tiempo, año a año</span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
+    <button class="li" data-act="shareYear"><span class="ic c"><svg class="i"><use href="#i-spark"/></svg></span><span class="tx"><span class="t">Resumen del año</span><span class="s" id="mmY">Una imagen con las piezas del año</span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
     <button class="li" data-go="stats"><span class="ic c"><svg class="f"><use href="#f-stats"/></svg></span><span class="tx"><span class="t">Estadísticas</span><span class="s" id="mmS"></span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
     <button class="li" data-go="logros"><span class="ic y"><svg class="f"><use href="#f-ach"/></svg></span><span class="tx"><span class="t">Logros</span><span class="s" id="mmL"></span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
     <button class="li" data-go="ajustes"><span class="ic"><svg class="f"><use href="#f-set"/></svg></span><span class="tx"><span class="t">Ajustes</span><span class="s" id="mmA"></span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
@@ -907,6 +919,143 @@ html.vt .ov,html.vt .sheet{transition:none!important}
 @keyframes mvPopIn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @keyframes mvTwinkle{0%,100%{transform:scale(1)}50%{transform:scale(1.12) rotate(8deg)}}
 </style>
+<style id="evo">
+/* ===== Evolución KEYHUNT · vitrina, rareza, diario, retos y pasaporte ===== */
+/* gemas de rareza: misma forma en toda la app; el color y el brillo suben con el rango */
+.gem{display:inline-block;width:10px;height:10px;flex:none;transform:rotate(45deg);border-radius:2px;background:var(--g,#9DB591);box-shadow:inset -2px -2px 0 rgba(0,0,0,.18),inset 2px 2px 0 rgba(255,255,255,.45)}
+.gem.r1{--g:#9DB591}.gem.r2{--g:#5E9C8F}.gem.r3{--g:#E9B93D}.gem.r4{--g:#E98A70}
+.gem.r5{background:conic-gradient(from 30deg,#FFD43B,#FF7A59,#F2B5D4,#8FD3C9,#FFD43B);box-shadow:0 0 0 1.5px rgba(255,255,255,.7),0 0 8px rgba(255,190,80,.7)}
+.rarpick{display:flex;flex-wrap:wrap;gap:8px}
+.rarpick button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 13.5px var(--sans)}
+.rarpick button[aria-pressed=true]{border-color:var(--ink);background:var(--yelL);color:#1E3A2C;box-shadow:2px 2px 0 var(--ink)}
+.fh.rarh{margin-top:16px}.fh small{font-weight:600;color:var(--mute);text-transform:none;letter-spacing:0;margin-left:6px}
+.rzb{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px 0 8px;border-radius:999px;background:rgba(255,253,248,.92);color:#1E3A2C;font:800 11px var(--sans);box-shadow:0 2px 6px rgba(30,58,44,.18)}
+.rzb .gem{width:8px;height:8px}
+.card.lgd .ph::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 30%,rgba(255,240,200,.55) 45%,rgba(242,181,212,.35) 50%,rgba(143,211,201,.35) 55%,transparent 70%);background-size:250% 100%;background-position:120% 0;mix-blend-mode:soft-light}
+@media (prefers-reduced-motion:no-preference){.card.lgd .ph::after{animation:foil 5.5s ease-in-out infinite}}
+@keyframes foil{0%,55%{background-position:120% 0}100%{background-position:-120% 0}}
+.row-c .rt .gem{margin-top:6px}
+.tg.rz{background:var(--card2);color:var(--ink)}.tg.rz.r5{background:linear-gradient(100deg,#FFEFB0,#FFD8CB,#D9F0EC);color:#1E3A2C}
+.tg.sr{background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.tg.vt{background:#2A2017;color:#F6E2B0;border-color:#2A2017}
+.tg svg.i{width:15px;height:15px}
+#bVitD.on{background:#2A2017;color:#F6E2B0;border-color:#2A2017}
+.memo{margin:14px 0 0}.memo figcaption{font:800 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 2px 6px}
+.memo .story{margin:0}.memo .story::before{content:"“";font:700 40px/0 Georgia,serif;color:rgba(30,58,44,.25);position:absolute;left:10px;top:24px}
+.memo .story{padding-left:30px}
+
+/* ---- La vitrina: un mueble de madera con nichos iluminados, cristal y profundidad ---- */
+.vit{margin:2px 0 26px}
+.vit-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 2px 12px}
+.vit-h .eb{font:800 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--coral)}
+.vit-h h2{margin:2px 0 3px;font:700 21px/1.15 var(--disp);color:var(--ink);letter-spacing:-.01em}
+.vit-h p{margin:0;font-size:13px;color:var(--mute);line-height:1.35}
+.vit-b{display:flex;gap:8px;align-items:center;flex:none}
+.vit-b .x{width:40px;height:40px}
+.case{perspective:1100px;position:relative;padding-bottom:10px}
+.case-in{--rx:0deg;--ry:0deg;--gx:50%;position:relative;border-radius:22px;padding:12px 12px 14px;
+  background:linear-gradient(180deg,#B8834F,#9A6A3E 60%,#80552F);box-shadow:inset 0 2px 0 rgba(255,225,180,.45),inset 0 -3px 0 rgba(40,20,5,.35),0 22px 36px -18px rgba(40,24,10,.65);
+  transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.case-in.tilt{transition:transform .12s linear}
+.case-in::before{content:"";position:absolute;inset:6px;border-radius:17px;border:1px solid rgba(255,230,190,.25);pointer-events:none}
+.crown{display:flex;justify-content:center;gap:26%;margin:-2px 0 8px}
+.crown i{width:16px;height:5px;border-radius:3px;background:linear-gradient(#FFF1C9,#E9C95D);box-shadow:0 0 10px 3px rgba(255,214,120,.55)}
+.nich{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-radius:14px;padding:8px;background:#122019;box-shadow:inset 0 6px 14px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.4)}
+.niche{position:relative;aspect-ratio:3/4.5;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;align-items:center;
+  background:radial-gradient(120% 70% at 50% 0%,#2C4A3A 0%,#1A2F24 55%,#14241C 100%);box-shadow:inset 0 -14px 18px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+.niche .spot{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 50% -6%,rgba(255,228,160,.55),rgba(255,228,160,.12) 55%,transparent 75%);opacity:1}
+.niche::after{content:"";position:absolute;left:12%;right:12%;bottom:24%;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);pointer-events:none}
+.niche .pc{position:relative;z-index:1;flex:1 1 0;min-height:0;width:100%;border:0;background:transparent;padding:10% 12% 0;display:flex;flex-direction:column;align-items:center;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+.niche .hk{width:9px;height:11px;border:2px solid #D9BE7E;border-bottom:0;border-radius:6px 6px 0 0;margin-bottom:-1px;flex:none}
+.niche .ob{width:100%;flex:1 1 0;min-height:0;margin-bottom:12%;display:grid;place-items:center;border-radius:9px;overflow:hidden;background:#F6EEDC;box-shadow:0 8px 14px -6px rgba(0,0,0,.7);transform-origin:50% 0}
+.niche .ob img{width:100%;height:100%;object-fit:cover;display:block}
+.niche .pc.cut .ob{background:transparent;box-shadow:none;overflow:visible}
+.niche .pc.cut .ob img{object-fit:contain;filter:drop-shadow(0 8px 7px rgba(0,0,0,.55))}
+.niche .ob b{font:700 26px var(--disp);color:#7D6A45}
+.niche .plate{position:relative;z-index:1;flex:none;margin:0 8% 9%;width:84%;min-height:30px;padding:3px 6px;border-radius:5px;text-align:center;
+  background:linear-gradient(180deg,#F3D98C,#D6AF55);color:#2A2017;box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.6);display:flex;flex-direction:column;justify-content:center}
+.niche .plate small{font:700 8.5px var(--sans);letter-spacing:.08em;opacity:.7}
+.niche .plate b{font:800 10.5px/1.15 var(--sans);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.niche.emp .spot{opacity:.35}.niche.emp .plate{background:rgba(255,255,255,.07);color:rgba(246,226,176,.8);box-shadow:none}.niche.emp .plate b{font-weight:700}
+.niche .add{position:relative;z-index:1;margin:auto;width:44px;height:44px;border-radius:50%;border:1.5px dashed rgba(246,226,176,.5);background:transparent;color:#F6E2B0;display:grid;place-items:center}
+.niche .add svg{width:20px;height:20px}
+.niche.rz-legendario .spot{background:radial-gradient(60% 55% at 50% -6%,rgba(255,236,190,.75),rgba(242,181,212,.2) 55%,transparent 78%)}
+.niche.rz-legendario .plate{background:linear-gradient(100deg,#FBE7A6,#F6C9B5,#CDEDE6)}
+.glass{position:absolute;inset:44px 20px 20px;border-radius:14px;pointer-events:none;z-index:3;
+  background:linear-gradient(105deg,transparent calc(var(--gx) - 28%),rgba(255,255,255,.13) calc(var(--gx) - 6%),rgba(255,255,255,.03) calc(var(--gx) + 4%),transparent calc(var(--gx) + 22%));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.base{height:12px;margin:-4px 18px 0;border-radius:0 0 12px 12px;background:linear-gradient(#6E4626,#4E311A);box-shadow:0 10px 16px -8px rgba(40,24,10,.6)}
+.niche .pc:focus-visible{outline:3px solid var(--yel);outline-offset:-3px;border-radius:10px}
+.niche .pc:active .ob{scale:.96}
+@media (prefers-reduced-motion:no-preference){
+  .vit .niche .spot{animation:spotOn .9s cubic-bezier(.2,.8,.2,1) both}
+  .vit .niche:nth-child(2) .spot{animation-delay:.08s}.vit .niche:nth-child(3) .spot{animation-delay:.16s}.vit .niche:nth-child(4) .spot{animation-delay:.24s}.vit .niche:nth-child(5) .spot{animation-delay:.32s}.vit .niche:nth-child(6) .spot{animation-delay:.4s}
+  .vit .niche .ob{animation:nSway 5.5s ease-in-out infinite}.vit .niche:nth-child(2n) .ob{animation-delay:-2.2s}.vit .niche:nth-child(3n) .ob{animation-delay:-3.7s}
+  .vit .glass{animation:sweep 1.6s .35s cubic-bezier(.3,.7,.2,1) both}}
+@keyframes spotOn{0%{opacity:0}40%{opacity:.25}55%{opacity:.08}100%{opacity:1}}
+@keyframes nSway{0%,100%{rotate:-1.6deg}50%{rotate:1.6deg}}
+@keyframes sweep{from{background-position:-260px 0}to{background-position:0 0}}
+.vit .niche.emp .spot{animation:none;opacity:.35}
+.vgrp{display:flex;align-items:center;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--pad)*-1) 16px;padding:2px var(--pad)}
+.vgrp::-webkit-scrollbar{display:none}
+.vgrp>span{font:800 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);flex:none;margin-right:2px}
+.vgrp .chip{flex:none}
+.shelf h3 .gem{margin:0 2px}
+.hang .obj{position:relative}.hang .obj>.gem{position:absolute;right:7px;bottom:7px;width:9px;height:9px}
+/* vitrina en Inicio */
+.vmini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px;border-radius:18px;background:linear-gradient(180deg,#9A6A3E,#80552F);box-shadow:inset 0 2px 0 rgba(255,225,180,.4),0 14px 24px -16px rgba(40,24,10,.6)}
+.vmi{position:relative;aspect-ratio:3/4;border:0;padding:12% 10% 14%;border-radius:9px;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#2C4A3A,#14241C);display:grid;place-items:center;cursor:pointer}
+.vmi .spot{position:absolute;inset:0;background:radial-gradient(60% 55% at 50% -6%,rgba(255,228,160,.5),transparent 72%);pointer-events:none}
+.vmi .ob{position:relative;width:100%;height:100%;border-radius:6px;overflow:hidden;background:#F6EEDC;display:grid;place-items:center}
+.vmi .ob img{width:100%;height:100%;object-fit:cover}.vmi.cut .ob{background:transparent;overflow:visible}.vmi.cut .ob img{object-fit:contain;filter:drop-shadow(0 5px 5px rgba(0,0,0,.5))}
+.vmi .ob b{font:700 16px var(--disp);color:#7D6A45}
+.vmi.emp .spot{opacity:.3}.vmi:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+/* hoja para elegir piezas */
+.vpick-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+.vpick-h b{font:700 15px var(--sans);color:var(--ink)}.vpick-h .cnt{font:800 13px var(--sans);background:var(--yel);color:#1E3A2C;border-radius:999px;padding:4px 10px}
+.vlist{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px}
+.vpk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 12px 8px 8px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:64px}
+.vpk .th{width:48px;height:48px;border-radius:12px;overflow:hidden;flex:none;background:var(--card2);display:grid;place-items:center}.vpk .th img{width:100%;height:100%;object-fit:cover}.vpk .th svg{width:60%;height:60%}
+.vpk .tx{flex:1;min-width:0;display:flex;flex-direction:column}.vpk .tx b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vpk .tx span{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vpk .ck{width:30px;height:30px;border-radius:50%;flex:none;border:2px solid var(--line);display:grid;place-items:center;font:800 13px var(--sans)}
+.vpk[aria-pressed=true]{border-color:var(--ink);background:var(--yelL);color:#1E3A2C}.vpk[aria-pressed=true] .tx span{color:#4A5E50}.vpk[aria-pressed=true] .ck{background:var(--forest);border-color:var(--forest);color:var(--yel)}
+.vpk[aria-disabled=true]{opacity:.5}
+/* ---- Diario: línea temporal ---- */
+#tYears{margin-bottom:14px}
+.tyear{margin:6px 0 22px}
+.ty{display:flex;align-items:baseline;gap:10px;font:700 30px/1 var(--disp);color:var(--ink);margin:0 2px 10px;letter-spacing:-.02em}
+.ty small{font:700 12.5px var(--sans);color:var(--mute);letter-spacing:0}
+.tlin{list-style:none;margin:0;padding:0 0 0 20px;position:relative}
+.tlin::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;border-radius:2px;background:repeating-linear-gradient(180deg,var(--line) 0 6px,transparent 6px 11px)}
+.tlin .tm{font:800 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--coral);margin:12px 0 8px -2px}
+.tlin li{position:relative}
+.te{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:10px 12px 10px 10px;margin:0 0 10px;border-radius:18px;border:2px solid var(--stroke);background:var(--card);box-shadow:var(--sh);color:var(--ink)}
+.te .dot{position:absolute;left:-19px;top:24px;width:12px;height:12px;border-radius:50%;background:var(--yel);border:2px solid var(--forest);box-shadow:0 0 0 3px var(--bg)}
+.te .th{width:62px;height:62px;flex:none;border-radius:13px;overflow:hidden;background:var(--card2);display:grid;place-items:center}.te .th img{width:100%;height:100%;object-fit:cover}.te .th svg{width:60%;height:60%}
+.te .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.te b{font:700 15.5px/1.25 var(--sans)}.te .pl{font-size:13px;color:var(--mute)}
+.te .dt{font:700 12px var(--sans);color:light-dark(#2E5A40,#B5CDA9);margin-top:2px}
+.te .dt.add{color:var(--mute);font-style:italic;font-weight:600}
+.te q{margin-top:4px;font-size:13px;line-height:1.4;color:var(--text);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;quotes:"«" "»"}
+.tnote{font-size:13px;color:var(--mute);text-align:center;margin:4px 0 18px}
+/* ---- Retos sugeridos ---- */
+.retos{display:flex;flex-direction:column;gap:10px}
+.reto{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px 12px 12px;border-radius:18px;border:2px solid var(--stroke);background:var(--card);box-shadow:var(--sh);color:var(--ink);min-height:64px}
+.reto .ic{width:40px;height:40px;flex:none}.reto .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.reto b{font-size:15px;line-height:1.25}.reto .tx span{font-size:12.5px;color:var(--mute)}
+.ic.g{background:var(--sageL);color:#1E3A2C}
+/* ---- Pasaporte ---- */
+.pass{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;padding:16px;border-radius:22px;
+  background:linear-gradient(180deg,light-dark(#FBF4E4,#1F3128),light-dark(#F4E8CF,#1A2A22));border:2px dashed light-dark(rgba(30,58,44,.2),rgba(255,244,224,.15))}
+.stamp{--ink:#284737;position:relative;aspect-ratio:1;border:0;border-radius:50%;background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 8px;rotate:var(--r);cursor:pointer}
+.stamp::before{content:"";position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--ink);opacity:.8}
+.stamp::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px dashed var(--ink);opacity:.55}
+@media (prefers-color-scheme:dark){.stamp{filter:brightness(1.9) saturate(.8)}}
+.stamp .sf2{font-size:24px;line-height:1;filter:saturate(.85)}
+.stamp b{font:800 10.5px/1.1 var(--sans);text-transform:uppercase;letter-spacing:.04em;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.stamp small{font:700 10px var(--sans);opacity:.8}
+.stamp:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.stamp:active{scale:.96}
+@media (min-width:700px){.nich{gap:12px;padding:12px;grid-template-columns:repeat(6,minmax(0,1fr))}.crown{gap:12%}.niche .plate b{font-size:12px}.case-in{padding:16px 16px 18px}}
+</style>
 <style id="sLiquid">
 /* ============ LIQUID GLASS ============
    Superficies de cristal translúcido sobre un fondo de luz de color (amarillo, salvia y coral de la marca).
@@ -1037,6 +1186,7 @@ main{padding-bottom:calc(var(--bot) + 150px)!important}
 .stylebtn{border-width:1px!important;background:var(--spec),var(--glass)!important}
 .stylemenu{border-width:1px!important;background:var(--spec),light-dark(rgba(255,252,244,.82),rgba(22,38,30,.84))!important;box-shadow:0 24px 50px -18px rgba(30,58,44,.45),inset 0 1px 0 var(--glassHi)!important}
 .stylemenu button{border-width:1px!important}
+.te,.reto{border-width:1px!important;background:var(--spec),var(--glass)!important;box-shadow:var(--sh)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}.te .dot{border-color:var(--forest)}.rarpick button{background:var(--glass)}
 </style>
 <script>(function(){var v='diario';try{v=localStorage.getItem('kh-style2')||'diario'}catch(e){}if(v!=='liquid'&&v!=='confort')v='diario';var L=document.getElementById('sLiquid'),D=document.getElementById('sDiario');document.documentElement.dataset.style=v;if(L)L.media=v==='liquid'?'all':'not all';if(D)D.media=v==='diario'?'all':'not all';window.__khEarly=function(){var D=document.getElementById('sDiario');if(D)D.media=v==='diario'?'all':'not all'};})()</script>
 <style>
@@ -1257,6 +1407,7 @@ main{padding-bottom:calc(var(--bot) + 150px)!important}
 .top .no,.dno,.label .top .no{background:var(--yelL)!important;border:0!important;color:var(--ink)!important}
 .shero small{color:var(--mute)!important}
 .memc{border-width:1px!important}
+.te,.reto{border:1px solid var(--line)!important;box-shadow:var(--sh)!important}.ty,.vit-h h2{font-weight:600!important}
 </style><script>window.__khEarly&&window.__khEarly()</script>
 
 <div class="ov" id="ovF" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fT">
@@ -1280,7 +1431,10 @@ main{padding-bottom:calc(var(--bot) + 150px)!important}
       <label class="fr"><span>Favorito</span><input type="checkbox" class="sw" id="iFav"></label></div>
     <details class="more" id="fMore"><summary>Más detalles (opcional)<svg class="i"><use href="#i-chev"/></svg></summary>
       <div class="box"><label class="fr" id="rLug"><span>Lugar</span><input id="iLug" maxlength="80" placeholder="Tienda, mercado…" autocomplete="off"></label>
-        <label class="fr ta"><textarea id="iObs" maxlength="2000" placeholder="Observaciones: estado, detalles…" style="min-height:70px"></textarea></label></div></details>
+        <label class="fr ta"><textarea id="iObs" maxlength="2000" placeholder="Observaciones: estado, detalles…" style="min-height:70px"></textarea></label></div>
+      <p class="fh rarh" id="rarH">Rareza <small>opcional · toca otra vez para quitarla</small></p>
+      <div class="rarpick" id="iRar" role="group" aria-labelledby="rarH"><button type="button" data-r="comun" aria-pressed="false"><i class="gem r1"></i>Común</button><button type="button" data-r="especial" aria-pressed="false"><i class="gem r2"></i>Especial</button><button type="button" data-r="raro" aria-pressed="false"><i class="gem r3"></i>Raro</button><button type="button" data-r="epico" aria-pressed="false"><i class="gem r4"></i>Épico</button><button type="button" data-r="legendario" aria-pressed="false"><i class="gem r5"></i>Legendario</button></div>
+      <div class="box" style="margin-top:10px"><label class="fr"><span>Serie</span><input id="iSer" maxlength="60" list="serL" placeholder="Viaje a Japón, Museos…" autocomplete="off"></label><datalist id="serL"></datalist></div></details>
     <p class="warn" id="fWarn"></p>
     <p class="err" id="fErr"></p>
     <div class="acts"><button class="btn p" id="bSave">Guardar en mi colección</button></div>
@@ -1289,8 +1443,17 @@ main{padding-bottom:calc(var(--bot) + 150px)!important}
 
 <div class="ov" id="ovD" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dT">
   <div class="grab"></div>
-  <div class="sh-h"><button class="x" data-close aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span></span><button class="x" id="bFavD" aria-label="Marcar como favorito"><svg class="i"><use href="#i-star"/></svg></button></div>
+  <div class="sh-h"><button class="x" data-close aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span style="flex:1"></span><button class="x" id="bVitD" hidden aria-label="Exponer en la vitrina" aria-pressed="false" style="margin-right:8px"><svg class="i"><use href="#i-shelf"/></svg></button><button class="x" id="bFavD" aria-label="Marcar como favorito"><svg class="i"><use href="#i-star"/></svg></button></div>
   <div id="dB"></div><div class="acts" id="dA" style="margin-top:16px"></div>
+</div></div>
+
+<div class="ov" id="ovV" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vT">
+  <div class="grab"></div>
+  <div class="sh-h"><button class="x" data-close aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><h2 id="vT">Tu vitrina</h2><span style="width:40px"></span></div>
+  <div class="vpick-h"><b>Elige hasta 6 piezas, en orden</b><span class="cnt" id="vCount">0 / 6</span></div>
+  <div class="srow"><label class="sf"><svg class="i"><use href="#i-search"/></svg><input class="search" id="vq" type="search" placeholder="Buscar pieza" aria-label="Buscar pieza" autocomplete="off"></label></div>
+  <div class="vlist" id="vList"></div>
+  <div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:8px 0 4px"><button class="btn" id="vClear">Vaciar</button><button class="btn p" id="vSave">Guardar vitrina</button></div>
 </div></div>
 
 <div class="ov" id="ovS" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sT">
@@ -1300,6 +1463,8 @@ main{padding-bottom:calc(var(--bot) + 150px)!important}
     <p class="fh">Mostrar</p><div class="opts" id="oF"></div>
     <p class="fh">Estado</p><div class="opts" id="oE"></div>
     <p class="fh">Continente</p><div class="opts" id="oC"></div>
+    <p class="fh" id="oRH" hidden>Rareza</p><div class="opts" id="oR" hidden></div>
+    <p class="fh" id="oSH" hidden>Serie</p><div class="opts" id="oS" hidden></div>
     <p class="fh">Ordenar por</p><div class="opts" id="oO"></div>
     <div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:8px 0 4px"><button class="btn" id="sReset">Restablecer</button><button class="btn p" id="sOk">Ver resultados</button></div>
   </div>

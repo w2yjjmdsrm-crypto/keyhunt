@@ -35,6 +35,8 @@ let cur='inicio',detId=null,lineRO=null,justId=null;const pulse=new Set();
 let vmode='grid';try{const v=localStorage.getItem('llv-vmode');if(v==='list'||v==='shelf')vmode=v}catch(_){}
 
 /* ---------- Modelo de datos (esquema 2, lee también el 1) ---------- */
+/* Rareza y serie: metadatos opcionales (nunca se asignan solos). Los registros antiguos no los tienen y se leen como vacíos. */
+const RAR={comun:['Común',1],especial:['Especial',2],raro:['Raro',3],epico:['Épico',4],legendario:['Legendario',5]};const RARK=Object.keys(RAR);
 function normalize(id,v){
   v=v&&typeof v==='object'?v:{};
   const s=(x,n)=>typeof x==='string'?x.trim().slice(0,n||200):'';
@@ -50,9 +52,9 @@ function normalize(id,v){
     precio,moneda:typeof v.moneda==='string'&&/^[A-Z]{3}$/.test(v.moneda)?v.moneda:(meta.moneda||'EUR'),lugar:s(v.lugar,80),
     material:s(v.material,40),notas:s(v.notas,2000),observaciones:s(v.observaciones,2000),fav:!!v.fav,fotos,recortes,
     estado:['roto','perdido'].includes(v.estado)?v.estado:'ok',estadoFecha:isDate(v.estadoFecha)?v.estadoFecha:'',estadoNota:s(v.estadoNota,500),
-    creado:s(v.creado,40),editado:s(v.editado,40)};
+    creado:s(v.creado,40),editado:s(v.editado,40),rareza:RAR[v.rareza]?v.rareza:'',serie:s(v.serie,60)};
 }
-function toDoc(i){return{v:SCHEMA,nombre:i.nombre,iso:i.p?i.p.iso:(i.terr||''),pais:i.pais,continente:i.cont,ciudad:i.ciudad,origen:i.origen,por:i.por,ocasion:i.ocasion,fecha:i.fecha,precio:i.precio,moneda:i.moneda,lugar:i.lugar,material:i.material,notas:i.notas,observaciones:i.observaciones,fav:i.fav,fotos:i.fotos,recortes:i.recortes||{},estado:i.estado||'ok',estadoFecha:i.estadoFecha||'',estadoNota:i.estadoNota||'',creado:i.creado||new Date().toISOString(),editado:i.editado||new Date().toISOString()}}
+function toDoc(i){return{v:SCHEMA,nombre:i.nombre,iso:i.p?i.p.iso:(i.terr||''),pais:i.pais,continente:i.cont,ciudad:i.ciudad,origen:i.origen,por:i.por,ocasion:i.ocasion,fecha:i.fecha,precio:i.precio,moneda:i.moneda,lugar:i.lugar,material:i.material,notas:i.notas,observaciones:i.observaciones,fav:i.fav,fotos:i.fotos,recortes:i.recortes||{},estado:i.estado||'ok',estadoFecha:i.estadoFecha||'',estadoNota:i.estadoNota||'',creado:i.creado||new Date().toISOString(),editado:i.editado||new Date().toISOString(),rareza:i.rareza||'',serie:i.serie||''}}
 const dk=i=>i.fecha||(i.creado||'').slice(0,10);
 const sig=i=>norm(i.nombre)+'|'+(i.p?i.p.iso:norm(i.pais))+'|'+(i.fecha||'');
 const place=i=>[i.ciudad,i.pais].filter(Boolean).join(', ');
@@ -93,15 +95,15 @@ function confirmBox(t,p,ok,danger){return new Promise(res=>{$('#cT').textContent
   const done=v=>{closeOv($('#ovC'));res(v)};b.onclick=()=>done(true);$('#cNo').onclick=()=>done(false);$('#ovC').onclick=e=>{if(e.target.id==='ovC')done(false)};openOv('ovC')})}
 
 /* ---------- Navegación ---------- */
-const VIEWS=['inicio','coleccion','mapa','stats','destinos','logros','ajustes','mas'];
-const SUB=['stats','logros','ajustes'];
+const VIEWS=['inicio','coleccion','mapa','stats','destinos','logros','ajustes','mas','diario'];
+const SUB=['stats','logros','ajustes','diario'];
 const wide=()=>matchMedia('(min-width:900px)').matches;
 const fromHash=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
 function show(v){const prev=cur;cur=v;VIEWS.forEach(k=>$('#v-'+k).hidden=k!==v);const sec=$('#v-'+v);if(prev!==v||!sec.classList.contains('enter')){sec.classList.remove('enter');void sec.offsetWidth;sec.classList.add('enter')}if(v==='inicio'&&!heroDone){heroDone=true;animHero()}
   $$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v||(t.dataset.v==='mas'&&SUB.includes(v))));
   $('#navT').textContent=$('#v-'+v).dataset.t;$('#navBack').hidden=!(SUB.includes(v)&&!wide());
   if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);window.scrollTo(0,0);onScroll();updFab();placeInd();
-  if(v==='mapa'&&mapMode==='mapa')loadMap();if(v==='stats')renderStats();
+  if(v==='mapa'&&mapMode==='mapa')loadMap();if(v==='stats')renderStats();if(v==='diario')renderDiario();
   if(prev!==v&&typeof MV!=='undefined'){requestAnimationFrame(()=>{MV.enter(v);MV.tab()})}}
 function placeInd(){const ind=$('#tabInd');if(!ind)return;const t=$$('.tab[aria-selected="true"]').find(x=>x.offsetParent!==null);if(!t){ind.classList.remove('on');return}const ti=document.documentElement.dataset.style==='liquid'?t:(t.querySelector('.ti')||t);
   const first=!ind.classList.contains('on');if(first)ind.style.transition='none';ind.style.width=ti.offsetWidth+'px';ind.style.height=ti.offsetHeight+'px';ind.style.transform='translate('+(t.offsetLeft+(ti===t?0:ti.offsetLeft))+'px,'+(t.offsetTop+(ti===t?0:ti.offsetTop))+'px)';ind.classList.add('on');if(first){void ind.offsetWidth;ind.style.transition=''}}
@@ -125,15 +127,15 @@ $$('.tab').forEach(t=>t.addEventListener('click',()=>{if(t.dataset.v===cur)windo
 $('#navBack').addEventListener('click',()=>show('mas'));
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go);const an=g.dataset.anchor&&document.getElementById(g.dataset.anchor);if(an)setTimeout(()=>an.scrollIntoView({behavior:reduce()?'auto':'smooth',block:'start'}),80);return}const a=e.target.closest('[data-act="add"]');if(a)openForm()});
 function updFab(){$('#fab').hidden=!(canWrite&&db&&(cur==='inicio'||cur==='coleccion'))}
-function goPais(k){paisF=k;filt='todos';contF='';show('coleccion');renderColeccion()}
+function goPais(k){paisF=k;filt='todos';contF='';rarF='';serF='';show('coleccion');renderColeccion()}
 
 /* ---------- Render general ---------- */
-function render(){S=compute();renderInicio();renderColeccion();renderMapa();renderDestinos();renderLogros();renderAjustes();renderMas();if(cur==='stats')renderStats()}
+function render(){S=compute();renderInicio();renderColeccion();renderMapa();renderDestinos();renderLogros();renderAjustes();renderMas();if(cur==='stats')renderStats();if(cur==='diario')renderDiario()}
 const EST={roto:['broken','Roto'],perdido:['lost','Perdido']};
-function cardH(i){const n=S&&S.no.get(i.id);return`<button class="card${i.id===justId?' just':''}${i.estado!=='ok'?' '+i.estado:''}" data-id="${esc(i.id)}"><div class="ph">${i.fotos[0]?`<img src="${url(i.fotos[0])}" alt="" loading="lazy">`:ICO}${n?`<span class="no">${NO(n)}</span>`:''}${i.fotos.length>1?`<span class="nph">${I('cam')}${i.fotos.length}</span>`:''}${i.fav?`<span class="fv" aria-label="Favorito">${I('star')}</span>`:''}${EST[i.estado]?`<span class="est ${i.estado}">${I(EST[i.estado][0])}${EST[i.estado][1]}</span>`:''}</div><div class="tx"><h3>${esc(i.nombre)}</h3><div class="pl">${i.p?`<span class="flagI">${flag(i.p.iso)}</span>`:''}<span>${esc(i.pais||'Origen sin indicar')}</span></div>${(i.ciudad||i.fecha)?`<span class="ex" hidden>${esc([i.ciudad,i.fecha?fmtD(i.fecha):''].filter(Boolean).join(' · '))}</span>`:''}</div></button>`}
-function rowH(i){const n=S.no.get(i.id);return`<button class="row-c${i.id===justId?' just':''}${i.estado!=='ok'?' '+i.estado:''}" data-id="${esc(i.id)}"><span class="th">${i.fotos[0]?`<img src="${url(i.fotos[0])}" alt="" loading="lazy">`:ICO}</span><span class="tx"><b>${esc(i.nombre)}</b><span class="s">${i.p?flag(i.p.iso)+' ':''}${esc(place(i)||'Origen sin indicar')}</span><span class="s">${EST[i.estado]?`<span class="estt">${EST[i.estado][1]}</span> · `:''}${esc([ORIG[i.origen],fmtD(i.fecha)].filter(Boolean).join(' · '))}</span></span><span class="rt"><span class="no2">${NO(n)}</span>${i.fav?'<svg class="i st"><use href="#i-star"/></svg>':''}</span></button>`}
+function cardH(i){const n=S&&S.no.get(i.id);return`<button class="card${i.rareza==='legendario'?' lgd':''}${i.id===justId?' just':''}${i.estado!=='ok'?' '+i.estado:''}" data-id="${esc(i.id)}"><div class="ph">${i.fotos[0]?`<img src="${url(i.fotos[0])}" alt="" loading="lazy">`:ICO}${n?`<span class="no">${NO(n)}</span>`:''}${i.fotos.length>1?`<span class="nph">${I('cam')}${i.fotos.length}</span>`:''}${i.fav?`<span class="fv" aria-label="Favorito">${I('star')}</span>`:''}${EST[i.estado]?`<span class="est ${i.estado}">${I(EST[i.estado][0])}${EST[i.estado][1]}</span>`:''}${i.rareza&&!EST[i.estado]?`<span class="rzb r${RAR[i.rareza][1]}"><i class="gem r${RAR[i.rareza][1]}"></i>${RAR[i.rareza][0]}</span>`:''}</div><div class="tx"><h3>${esc(i.nombre)}</h3><div class="pl">${i.p?`<span class="flagI">${flag(i.p.iso)}</span>`:''}<span>${esc(i.pais||'Origen sin indicar')}</span></div>${(i.ciudad||i.fecha)?`<span class="ex" hidden>${esc([i.ciudad,i.fecha?fmtD(i.fecha):''].filter(Boolean).join(' · '))}</span>`:''}</div></button>`}
+function rowH(i){const n=S.no.get(i.id);return`<button class="row-c${i.id===justId?' just':''}${i.estado!=='ok'?' '+i.estado:''}" data-id="${esc(i.id)}"><span class="th">${i.fotos[0]?`<img src="${url(i.fotos[0])}" alt="" loading="lazy">`:ICO}</span><span class="tx"><b>${esc(i.nombre)}</b><span class="s">${i.p?flag(i.p.iso)+' ':''}${esc(place(i)||'Origen sin indicar')}</span><span class="s">${EST[i.estado]?`<span class="estt">${EST[i.estado][1]}</span> · `:''}${esc([ORIG[i.origen],fmtD(i.fecha)].filter(Boolean).join(' · '))}</span></span><span class="rt"><span class="no2">${NO(n)}</span>${i.rareza?`<i class="gem r${RAR[i.rareza][1]}" title="${RAR[i.rareza][0]}"></i>`:''}${i.fav?'<svg class="i st"><use href="#i-star"/></svg>':''}</span></button>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-favs]')){filt='fav'}},true);
-document.addEventListener('click',e=>{const c=e.target.closest('.card[data-id],.row-c[data-id],.mph button[data-id],.hang[data-id],.memc[data-id]');if(!c)return;if(typeof KHX!=='undefined')KHX.openDetailVT(c.dataset.id,c);else openDetail(c.dataset.id)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-govit]')){vmode='shelf';try{localStorage.setItem('llv-vmode',vmode)}catch(_){}show('coleccion');renderColeccion();return}const c=e.target.closest('.card[data-id],.row-c[data-id],.mph button[data-id],.hang[data-id],.memc[data-id],.niche .pc[data-id],.vmi[data-id]');if(!c)return;if(typeof KHX!=='undefined')KHX.openDetailVT(c.dataset.id,c);else openDetail(c.dataset.id)});
 const numPrev=new Map();let heroDone=false;
 function setNum(sel,v){const el=$(sel);const from=numPrev.has(sel)?numPrev.get(sel):0;numPrev.set(sel,v);if(reduce()||from===v||cur!=='inicio'){el.textContent=v;return}
   const t0=performance.now(),d=900,st=t=>{const p=Math.min(1,(t-t0)/d),e2=1-Math.pow(1-p,3);el.textContent=Math.round(from+(v-from)*e2);if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
@@ -146,6 +148,7 @@ function renderInicio(){
   $('#hSub').textContent=has?`${pl(s.n,'llavero','llaveros')} de ${pl(s.np,'país','países')}`:'Cada llavero, un viaje que recordar';
   const favs=items.filter(i=>i.fav&&i.estado==='ok').sort((a,b)=>String(b.fecha||b.creado).localeCompare(String(a.fecha||a.creado))).slice(0,5);
   $('#dFavW').hidden=!favs.length;$('#dFav').innerHTML=favs.map(i=>{const f=i.fotos[0],st=i.notas||i.observaciones||'';return`<button class="memc" data-id="${esc(i.id)}"><span class="mp">${f?`<img src="${url(f)}" alt="" loading="lazy">`:ICO}</span><span class="st" aria-label="Favorito">${I('star')}</span><span class="mt"><b>${esc(i.nombre)}</b><span class="ms">${i.p?flag(i.p.iso)+' ':''}${esc([place(i),i.fecha?fmtD(i.fecha):''].filter(Boolean).join(' · ')||'Origen sin indicar')}</span>${st?`<q>${esc(st)}</q>`:''}</span></button>`}).join('');
+  {const V=typeof KHX!=='undefined'?KHX.vitPieces():[];$('#dVitW').hidden=!V.length;$('#dVit').innerHTML=Array.from({length:6},(_,k)=>V[k]||null).map(i=>{if(!i)return'<span class="vmi emp" aria-hidden="true"><span class="spot"></span></span>';const f=i.fotos[0],cut=f&&CUT.has(f);return`<button class="vmi${cut?' cut':''}" data-id="${esc(i.id)}" aria-label="${esc(i.nombre)}"><span class="spot"></span><span class="ob">${f?`<img src="${url(f)}" alt="" loading="lazy" decoding="async">`:`<b>${esc(i.nombre.slice(0,1))}</b>`}</span></button>`}).join('')}
   $('#dTotL').textContent=s.n===1?'llavero':'llaveros';
   setNum('#dTot',s.n);$('#dPai').textContent=s.np;$('#dPai').nextElementSibling.textContent=s.np===1?'país':'países';$('#dCon').nextElementSibling.textContent=s.nc===1?'continente':'continentes';$('#dCon').textContent=s.nc;
   $('#dPct').textContent=pctTxt(s.pct);$('#dOf').textContent=`${s.np} de ${TOTAL} países`;$('#dBar').style.width=heroPct()+'%';
@@ -168,23 +171,23 @@ function goMissing(){lf='miss';lc='';$$('#lSeg button').forEach(x=>x.setAttribut
 const FOPTS=[['todos','Todos'],['comprado','Comprados'],['regalo','Regalos'],['otro','Otros'],['fav','Favoritos']];
 const ESTO=[['','Todos'],['ok','En la colección'],['roto','Rotos'],['perdido','Perdidos']];const ESTI={'':'col',ok:'check',roto:'broken',perdido:'lost'};
 const FOI={todos:'col',comprado:'bag',regalo:'gift',otro:'dots',fav:'star'};
-const OOPTS=[['rec','Más recientes'],['ant','Más antiguos'],['nom','Nombre A–Z'],['pai','País']];
+const OOPTS=[['rec','Más recientes'],['ant','Más antiguos'],['nom','Nombre A–Z'],['pai','País'],['rar','Rareza']];let rarF='',serF='';
 function view(){
   const q=norm($('#q').value);
   const og=i=>i.origen==='intercambio'?'otro':i.origen;
-  const r=items.filter(i=>(!estF||i.estado===estF)&&(filt==='todos'||(filt==='fav'?i.fav:og(i)===filt))&&(!contF||i.cont===contF)&&(!paisF||keyOf(i)===paisF)&&(!q||norm([i.nombre,i.ciudad,i.pais,CN(i.cont),i.por,i.ocasion,i.lugar,i.notas,i.observaciones,i.estadoNota,EST[i.estado]?EST[i.estado][1]:''].join(' ')).includes(q)));
-  const cmp={rec:(a,b)=>dk(b).localeCompare(dk(a))||(b.creado||'').localeCompare(a.creado||''),ant:(a,b)=>dk(a).localeCompare(dk(b)),nom:(a,b)=>a.nombre.localeCompare(b.nombre,'es'),pai:(a,b)=>(a.pais||'~').localeCompare(b.pais||'~','es')||a.nombre.localeCompare(b.nombre,'es')}[ord]||((a,b)=>dk(b).localeCompare(dk(a)));
+  const r=items.filter(i=>(!estF||i.estado===estF)&&(filt==='todos'||(filt==='fav'?i.fav:og(i)===filt))&&(!contF||i.cont===contF)&&(!paisF||keyOf(i)===paisF)&&(!rarF||i.rareza===rarF)&&(!serF||i.serie===serF)&&(!q||norm([i.nombre,i.ciudad,i.pais,CN(i.cont),i.por,i.ocasion,i.lugar,i.material,i.serie,i.rareza?RAR[i.rareza][0]:'',i.notas,i.observaciones,i.estadoNota,EST[i.estado]?EST[i.estado][1]:''].join(' ')).includes(q)));
+  const cmp={rec:(a,b)=>dk(b).localeCompare(dk(a))||(b.creado||'').localeCompare(a.creado||''),ant:(a,b)=>dk(a).localeCompare(dk(b)),nom:(a,b)=>a.nombre.localeCompare(b.nombre,'es'),pai:(a,b)=>(a.pais||'~').localeCompare(b.pais||'~','es')||a.nombre.localeCompare(b.nombre,'es'),rar:(a,b)=>((b.rareza?RAR[b.rareza][1]:0)-(a.rareza?RAR[a.rareza][1]:0))||dk(b).localeCompare(dk(a))}[ord]||((a,b)=>dk(b).localeCompare(dk(a)));
   return r.sort(cmp);
 }
 function renderColeccion(){
   if(!S)return;
   $('#cSub').textContent=S.n?`${pl(S.n,'pieza','piezas')} de ${pl(S.np+S.o.size,'país','países')}`:'Todavía sin piezas';$$('#vMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vm===vmode));const G=$('#grid');G.className=vmode==='list'?'cat':vmode==='shelf'?'shelves':'grid';
-  const n=(filt!=='todos')+!!contF+!!paisF+!!estF;$('#bdg').hidden=!n;$('#bdg').textContent=n;
+  const n=(filt!=='todos')+!!contF+!!paisF+!!estF+!!rarF+!!serF;$('#bdg').hidden=!n;$('#bdg').textContent=n;
   const pills=[];if(filt!=='todos')pills.push(['f',FOPTS.find(f=>f[0]===filt)[1]]);if(contF)pills.push(['c',CN(contF)]);if(estF)pills.push(['e',ESTO.find(x=>x[0]===estF)[1]]);
-  if(paisF)pills.push(['p',BYISO[paisF]?flag(paisF)+' '+BYISO[paisF].n:(TERR[paisF]||paisF)]);
+  if(rarF)pills.push(['r',RAR[rarF][0]]);if(serF)pills.push(['s','Serie: '+serF]);if(paisF)pills.push(['p',BYISO[paisF]?flag(paisF)+' '+BYISO[paisF].n:(TERR[paisF]||paisF)]);
   $('#pills').innerHTML=pills.map(([k,t])=>`<button class="pill" data-k="${k}">${esc(t)}<i>×</i></button>`).join('');
   if(!loaded&&db){G.className='grid';G.innerHTML=Array(6).fill('<div class="card sk"><div class="ph"></div><h3></h3></div>').join('');$('#cEmpty').hidden=true;$('#cNum').textContent='';return}
-  const r=view();G.innerHTML=vmode==='shelf'&&typeof KHX!=='undefined'?KHX.shelfH(r):r.map(vmode==='list'?rowH:cardH).join('');if(cur==='coleccion'&&typeof MV!=='undefined'){const sig=[vmode,filt,estF,contF,paisF,ord,$('#q')?$('#q').value:''].join('|');if(G.dataset.sig&&G.dataset.sig!==sig)MV.list(vmode==='shelf'?G:G);G.dataset.sig=sig}G.hidden=!r.length;
+  const r=view();G.innerHTML=vmode==='shelf'&&typeof KHX!=='undefined'?KHX.shelfH(r):r.map(vmode==='list'?rowH:cardH).join('');if(cur==='coleccion'&&typeof MV!=='undefined'){const sig=[vmode,filt,estF,contF,paisF,rarF,serF,ord,$('#q')?$('#q').value:''].join('|');if(G.dataset.sig&&G.dataset.sig!==sig)MV.list(vmode==='shelf'?G:G);G.dataset.sig=sig}G.hidden=!r.length;
   const q=$('#q').value.trim();$('#cNum').textContent=S.n&&(n||q)?`${pl(r.length,'resultado','resultados')}`:'';
   const e=$('#cEmpty');e.hidden=r.length>0||!db;
   if(!S.n){$('#cEmptyT').textContent='El catálogo está en blanco';$('#cEmptyP').textContent=canWrite?'Añada la primera pieza: su fotografía, su país de origen y su historia.':'La colección todavía está vacía.';$('#cEmptyB').hidden=!canWrite;$('#cEmptyR').hidden=true}
@@ -192,19 +195,22 @@ function renderColeccion(){
 }
 $('#q').addEventListener('input',renderColeccion);
 $('#vMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vmode=b.dataset.vm;try{localStorage.setItem('llv-vmode',vmode)}catch(_){}renderColeccion()});
-$('#cEmptyR').addEventListener('click',()=>{filt='todos';contF='';paisF='';estF='';$('#q').value='';renderColeccion()});
-$('#pills').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;({f:()=>filt='todos',c:()=>contF='',p:()=>paisF='',e:()=>estF=''})[b.dataset.k]();renderColeccion()});
+$('#cEmptyR').addEventListener('click',()=>{filt='todos';contF='';paisF='';estF='';rarF='';serF='';$('#q').value='';renderColeccion()});
+$('#pills').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;({f:()=>filt='todos',c:()=>contF='',p:()=>paisF='',e:()=>estF='',r:()=>rarF='',s:()=>serF=''})[b.dataset.k]();renderColeccion()});
 function drawFil(){
   const fc={todos:items.length,fav:items.filter(i=>i.fav).length,comprado:S.orig.comprado,regalo:S.orig.regalo,otro:S.orig.otro+S.orig.intercambio};
   $('#oF').innerHTML=FOPTS.map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${I(FOI[k])}${t} <small>${fc[k]||0}</small></button>`).join('');
   $('#oC').innerHTML=`<button class="chip" data-c="" aria-pressed="${!contF}">Todos</button>`+S.cc.map(c=>`<button class="chip" data-c="${c.k}" aria-pressed="${contF===c.k}">${esc(c.n)} <small>${c.ll}</small></button>`).join('');
   $('#oE').innerHTML=ESTO.map(([k,t])=>`<button class="chip" data-es="${k}" aria-pressed="${estF===k}">${I(ESTI[k])}${t} <small>${k?S.est[k]:items.length}</small></button>`).join('');
+  const rc=RARK.map(k=>[k,items.filter(i=>i.rareza===k).length]).filter(x=>x[1]),sc=[...new Set(items.map(i=>i.serie).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  $('#oRH').hidden=$('#oR').hidden=!rc.length;$('#oR').innerHTML=rc.length?`<button class="chip" data-r="" aria-pressed="${!rarF}">Todas</button>`+rc.map(([k,c])=>`<button class="chip" data-r="${k}" aria-pressed="${rarF===k}"><i class="gem r${RAR[k][1]}"></i>${RAR[k][0]} <small>${c}</small></button>`).join(''):'';
+  $('#oSH').hidden=$('#oS').hidden=!sc.length;$('#oS').innerHTML=sc.length?`<button class="chip" data-s="" aria-pressed="${!serF}">Todas</button>`+sc.map(x=>`<button class="chip" data-s="${esc(x)}" aria-pressed="${serF===x}">${esc(x)} <small>${items.filter(i=>i.serie===x).length}</small></button>`).join(''):'';
   $('#oO').innerHTML=OOPTS.map(([k,t])=>`<button class="chip" data-o="${k}" aria-pressed="${ord===k}">${t}</button>`).join('');
   $('#sOk').textContent='Ver '+pl(view().length,'pieza','piezas');
 }
 $('#bFil').addEventListener('click',()=>{drawFil();openOv('ovS')});
 $('#ovS').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.hasAttribute('data-close'))return;
-  if(b.dataset.es!==undefined)estF=b.dataset.es;else if(b.dataset.f)filt=b.dataset.f;else if(b.dataset.c!==undefined)contF=b.dataset.c;else if(b.dataset.o)ord=b.dataset.o;else if(b.id==='sReset'){filt='todos';contF='';paisF='';estF='';ord='rec'}else if(b.id==='sOk'){closeOv($('#ovS'));return}else return;
+  if(b.dataset.es!==undefined)estF=b.dataset.es;else if(b.dataset.r!==undefined)rarF=b.dataset.r;else if(b.dataset.s!==undefined)serF=b.dataset.s;else if(b.dataset.f)filt=b.dataset.f;else if(b.dataset.c!==undefined)contF=b.dataset.c;else if(b.dataset.o)ord=b.dataset.o;else if(b.id==='sReset'){filt='todos';contF='';paisF='';estF='';rarF='';serF='';ord='rec'}else if(b.id==='sOk'){closeOv($('#ovS'));return}else return;
   drawFil();renderColeccion()});
 
 /* ---------- Ficha de llavero ---------- */
@@ -272,7 +278,7 @@ async function startCut(id,blob){if(cutting.has(id)||!assets||!sample||!window.K
     else toast('No se pudo quitar el fondo: la foto se queda tal cual')}
   finally{if(cutting.get(id)===ctl)cutting.delete(id);drawPhotos()}}
 $('#pCrop').addEventListener('click',()=>{const k=curPh;closeOv($('#ovP'));KHX.openCrop(k)});
-document.addEventListener('click',e=>{if(e.target.closest('[data-act=shareCol]')){if(!S||!S.n){toast('Añade algún llavero para compartir tu colección');return}KHX.openShare('col')}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-act=shareYear]')){if(!S||!S.n){toast('Añade algún llavero para crear el resumen');return}KHX.openShare('year');return}if(e.target.closest('[data-act=shareCol]')){if(!S||!S.n){toast('Añade algún llavero para compartir tu colección');return}KHX.openShare('col')}});
 $('#pCut').addEventListener('click',()=>{const k=curPh,id=photos[k];closeOv($('#ovP'));
   if(rec[id]){const o=rec[id];photos[k]=o;removed.push(id);delete rec[id];drawPhotos();toast('Foto original recuperada',{do:()=>{const j=photos.indexOf(o);if(j>-1){photos[j]=id;rec[id]=o;removed=removed.filter(x=>x!==id);drawPhotos()}}});return}
   startCut(id)});
@@ -287,10 +293,13 @@ function openForm(it,pre){
   const f=it||{};
   $('#iNom').value=f.nombre||'';$('#iPor').value=f.por||'';$('#iOca').value=f.ocasion||'';$('#iCiu').value=f.ciudad||'';
   $('#iPai').value=f.pais||(pre&&pre.pais)||'';$('#iCon').value=f.cont||'';$('#iFec').value=it?f.fecha:today();
-  $('#iLug').value=f.lugar||'';$('#iNot').value=f.notas||'';$('#iObs').value=f.observaciones||'';$('#iFav').checked=!!f.fav;$('#fMore').open=!!(f.lugar||f.observaciones);fresh=[];
-  setOrigen(f.origen||'comprado');paiHint();drawPhotos();openOv('ovF');$('#ovF .sheet').scrollTop=0;
+  $('#iLug').value=f.lugar||'';$('#iNot').value=f.notas||'';$('#iObs').value=f.observaciones||'';$('#iFav').checked=!!f.fav;$('#iSer').value=f.serie||'';setRar(f.rareza||'');$('#fMore').open=!!(f.lugar||f.observaciones||f.rareza||f.serie);fresh=[];
+  fillSeries();setOrigen(f.origen||'comprado');paiHint();drawPhotos();openOv('ovF');$('#ovF .sheet').scrollTop=0;
 }
-let saving=false;
+let saving=false,fRar='';
+function setRar(v){fRar=RAR[v]?v:'';$$('#iRar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===fRar)))}
+$('#iRar').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;setRar(b.dataset.r===fRar?'':b.dataset.r)});
+function fillSeries(){const dl=$('#serL');if(dl)dl.innerHTML=[...new Set(items.map(i=>i.serie).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(x=>`<option value="${esc(x)}"></option>`).join('')}
 $('#fm').addEventListener('submit',async e=>{
   e.preventDefault();if(saving)return;showErr('');
   const nombre=$('#iNom').value.trim();
@@ -301,7 +310,7 @@ $('#fm').addEventListener('submit',async e=>{
   const raw={nombre,origen,por:(origen==='regalo'||origen==='intercambio')?$('#iPor').value.trim():'',ocasion:origen==='regalo'?$('#iOca').value.trim():'',
     pais:pm?pm.n:pr,iso:pm?pm.iso:(tr||''),continente:pm?pm.c:tr?TERRC[tr]:$('#iCon').value,ciudad:$('#iCiu').value.trim(),fecha:$('#iFec').value,precio:prev?prev.precio:null,
     moneda:prev?prev.moneda:(meta.moneda||'EUR'),lugar:$('#iLug').value.trim(),material:prev?prev.material:'',notas:$('#iNot').value.trim(),observaciones:$('#iObs').value.trim(),
-    fav:$('#iFav').checked,fotos:photos,recortes:Object.fromEntries(Object.entries(rec).filter(([c])=>photos.includes(c))),estado:prev?prev.estado:'ok',estadoFecha:prev?prev.estadoFecha:'',estadoNota:prev?prev.estadoNota:'',creado:prev?.creado||new Date().toISOString(),editado:new Date().toISOString(),v:SCHEMA};
+    fav:$('#iFav').checked,fotos:photos,recortes:Object.fromEntries(Object.entries(rec).filter(([c])=>photos.includes(c))),estado:prev?prev.estado:'ok',estadoFecha:prev?prev.estadoFecha:'',estadoNota:prev?prev.estadoNota:'',rareza:fRar,serie:$('#iSer').value.trim(),creado:prev?.creado||new Date().toISOString(),editado:new Date().toISOString(),v:SCHEMA};
   const it=normalize(editId||newId,raw);
   if(!editId&&!dupOk){if(typeof KHX!=='undefined'){if(KHX.findDup(it)){if(!(await KHX.checkDup(it)))return;dupOk=true}}else{const d=items.find(x=>sig(x)===sig(it));if(d){dupOk=true;$('#fWarn').textContent=`Ya hay un llavero «${d.nombre}»${d.pais?' de '+d.pais:''} con la misma fecha. Pulsa Guardar otra vez si es otro distinto.`;return}}}
   saving=true;const b=$('#bSave');b.disabled=true;b.textContent='Guardando…';
@@ -317,22 +326,24 @@ async function delAssets(ids,exceptId){if(!assets)return;for(const id of ids){if
 function openDetail(id){
   const i=byId.get(id);if(!i)return;detId=id;const n=S.no.get(i.id);
   const ot={comprado:['c','Comprado'],regalo:['r','Regalo'],intercambio:['o','Otra procedencia'],otro:['o','Otra procedencia']}[i.origen];
-  const tags=`<span class="tg ${ot[0]}">${I(ORIGI[i.origen])}${ot[1]}${i.por?(i.origen==='intercambio'?' · con ':' de ')+esc(i.por):''}</span>${i.fav?`<span class="tg f">${I('star')}Favorito</span>`:''}`;
+  const tags=`<span class="tg ${ot[0]}">${I(ORIGI[i.origen])}${ot[1]}${i.por?(i.origen==='intercambio'?' · con ':' de ')+esc(i.por):''}</span>${i.fav?`<span class="tg f">${I('star')}Favorito</span>`:''}${i.rareza?`<span class="tg rz r${RAR[i.rareza][1]}"><i class="gem r${RAR[i.rareza][1]}"></i>${RAR[i.rareza][0]}</span>`:''}${i.serie?`<button class="tg sr" data-serie="${esc(i.serie)}" aria-label="Ver la serie ${esc(i.serie)}">${I('col')}${esc(i.serie)}</button>`:''}${typeof KHX!=='undefined'&&KHX.inVit(i.id)?`<span class="tg vt">${I('shelf')}En tu vitrina</span>`:''}`;
   const specs=[i.fecha&&['Adquirido',fmtD(i.fecha)],i.lugar&&['Lugar',i.lugar],i.cont&&['Continente',CN(i.cont)],i.origen==='regalo'&&i.ocasion&&['Ocasión',i.ocasion],i.ciudad&&['Ciudad',i.ciudad]].filter(Boolean);
   const gal=i.fotos.length?`<div class="galw"><div class="gal" id="gal">${i.fotos.map((f,k)=>`<button data-lb="${k}" aria-label="Ver foto ${k+1} en grande"><img src="${url(f)}" alt="Foto ${k+1} de ${esc(i.nombre)}"></button>`).join('')}</div></div>${i.fotos.length>1?`<span class="galc" id="galc">1 / ${i.fotos.length}</span>`:''}</div>${i.fotos.length>1?`<div class="thumbs" id="thumbs">${i.fotos.map((f,k)=>`<button data-th="${k}" class="${k?'':'on'}" aria-label="Foto ${k+1}"><img src="${url(f)}" alt=""></button>`).join('')}</div>`:''}`:`<div class="gal"><button tabindex="-1" aria-hidden="true">${ICO}</button></div>`;
   $('#dB').innerHTML=gal+`<div class="label"><div class="top"><span class="no">${NO(n)}</span></div><h2 id="dT">${esc(i.nombre)}</h2>
     <div class="ori">${i.p?`<span class="flagI">${flag(i.p.iso)}</span>`:I('flag')}<span>${esc(place(i)||'Origen sin indicar')}</span></div><div class="tags">${tags}</div>
     ${specs.length?`<dl class="specs">${specs.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>`:''}
     ${EST[i.estado]?`<div class="stbox ${i.estado}">${I(EST[i.estado][0])}<div><b>${EST[i.estado][1]}${i.estadoFecha?' desde el '+esc(fmtD(i.estadoFecha)):''}</b>${i.estadoNota?`<span>${esc(i.estadoNota)}</span>`:''}</div></div>`:''}
-    ${i.notas?`<p class="story">${esc(i.notas)}</p>`:''}${i.observaciones?`<div class="obs"><b>Observaciones</b>${esc(i.observaciones)}</div>`:''}</div>
+    ${i.notas?`<figure class="memo"><figcaption>Su historia</figcaption><p class="story">${esc(i.notas)}</p></figure>`:''}${i.observaciones?`<div class="obs"><b>Observaciones</b>${esc(i.observaciones)}</div>`:''}</div>
     <p class="meta">${i.creado?'En la colección desde el '+esc(fmtD(i.creado.slice(0,10))):''}${i.editado&&i.editado!==i.creado?' · editada el '+esc(fmtD(i.editado.slice(0,10))):''}</p>`;
   const g=$('#gal');if(g&&i.fotos.length>1)g.addEventListener('scroll',()=>{const k=Math.round(g.scrollLeft/g.clientWidth);$$('#thumbs button').forEach((d,x)=>d.classList.toggle('on',x===k));const gc=$('#galc');if(gc)gc.textContent=(k+1)+' / '+i.fotos.length},{passive:true});
+  {const vb=$('#bVitD'),on=typeof KHX!=='undefined'&&KHX.inVit(i.id);vb.hidden=!canWrite||!metaRef;vb.setAttribute('aria-pressed',String(on));vb.setAttribute('aria-label',on?'Retirar de la vitrina':'Exponer en la vitrina');vb.classList.toggle('on',on)}
   const fb=$('#bFavD');fb.hidden=!canWrite;fb.querySelector('svg').style.fill=i.fav?'var(--gold)':'none';fb.style.color=i.fav?'var(--goldt)':'';fb.setAttribute('aria-pressed',i.fav);
   $('#dA').innerHTML=`<button class="btn" id="bShare" aria-label="Compartir como imagen" style="flex:0 0 52px;padding:0">${I('share')}</button>`+(canWrite?`<button class="btn d" id="bDel" aria-label="Eliminar" style="flex:0 0 52px;padding:0">${I('trash')}</button><button class="btn" id="bEst">${I(EST[i.estado]?EST[i.estado][0]:'check')}Estado</button><button class="btn p" id="bEd">${I('edit')}Editar</button>`:'');
   openOv('ovD');
 }
-$('#dB').addEventListener('click',e=>{const t=e.target.closest('[data-th]');if(t){const g=$('#gal');g.scrollTo({left:+t.dataset.th*g.clientWidth,behavior:reduce()?'auto':'smooth'});return}const b=e.target.closest('[data-lb]');if(b){const i=byId.get(detId);if(i)openLb(i.fotos,+b.dataset.lb)}});
+$('#dB').addEventListener('click',e=>{const sr=e.target.closest('[data-serie]');if(sr){closeOv($('#ovD'));serF=sr.dataset.serie;filt='todos';contF='';paisF='';estF='';rarF='';$('#q').value='';show('coleccion');renderColeccion();return}const t=e.target.closest('[data-th]');if(t){const g=$('#gal');g.scrollTo({left:+t.dataset.th*g.clientWidth,behavior:reduce()?'auto':'smooth'});return}const b=e.target.closest('[data-lb]');if(b){const i=byId.get(detId);if(i)openLb(i.fotos,+b.dataset.lb)}});
 $('#dA').addEventListener('click',e=>{const i=byId.get(detId);if(!i)return;if(e.target.closest('#bShare')){KHX.openShare('item',i);return}if(e.target.closest('#bEst')){openEst(i);return}if(e.target.closest('#bEd'))openForm(i);else if(e.target.closest('#bDel'))askDel(i)});
+$('#bVitD').addEventListener('click',async()=>{const i=byId.get(detId);if(!i)return;await KHX.toggleVit(i);if(detId===i.id&&!$('#ovD').hidden)openDetail(i.id)});
 $('#bFavD').addEventListener('click',async()=>{const i=byId.get(detId);if(!i||!canWrite)return;if(!i.fav&&typeof MV!=='undefined')MV.pop($('#bFavD svg'));try{await col.doc(i.id).update({fav:!i.fav,editado:new Date().toISOString()})}catch(_){toast('No se pudo cambiar')}});
 let eSel='ok',eId=null;
 function setE(v){eSel=v;$$('#eOpts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===v));$('#eMore').hidden=v==='ok';$('#eFl').textContent=v==='roto'?'Se rompió el':v==='perdido'?'Se perdió el':'Fecha'}
@@ -438,9 +449,16 @@ $('#mCont').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b
 $('#lSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lf=b.dataset.l;$$('#lSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
 $('#lq').addEventListener('input',renderList);
 $('#mConts').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;lc=b.dataset.c;renderMapa();focusCont(lc);window.scrollTo({top:0,behavior:'smooth'})});
+$('#mPass').addEventListener('click',e=>{const b=e.target.closest('[data-pass]');if(b)goPais(b.dataset.pass)});
 $('#groups').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)goPais(b.dataset.p)});
+/* Pasaporte: un sello por país con llavero, con la fecha de la primera pieza */
+const INK={eu:'#284737',as:'#C2563A',af:'#9A6B1F',na:'#2F5E7A',sa:'#6B4A8A',oc:'#2E7A6B'};
+function passH(){const fs=new Map();for(const i of items){if(!i.p)continue;const d=dk(i);const c=fs.get(i.p.iso);if(!c||(d&&d<c.d))fs.set(i.p.iso,{d,n:0});fs.get(i.p.iso).n++}
+  const L=[...fs.entries()].map(([iso,o])=>({iso,...o,p:BYISO[iso]})).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));if(!L.length)return'';
+  const h=t=>{let x=0;for(const ch of t)x=(x*31+ch.charCodeAt(0))%997;return x};
+  return`<div class="sec"><h2>Pasaporte</h2><span class="sub">${pl(L.length,'sello','sellos')}</span></div><div class="pass" role="list">${L.map(o=>{const r=(h(o.iso)%13)-6,col=INK[o.p.c]||'#284737';return`<button class="stamp" role="listitem" data-pass="${o.iso}" style="--r:${r}deg;--ink:${col}" aria-label="${esc(o.p.n)}: ${pl(o.n,'llavero','llaveros')}${o.d?', desde '+esc(fmtD(o.d)):''}"><span class="sf2">${flag(o.iso)}</span><b>${esc(o.p.n)}</b><small>${o.d?esc(o.d.slice(0,4)):'—'} · ${o.n}</small></button>`}).join('')}</div>`}
 function renderMapa(){
-  if(!S)return;
+  if(!S)return;const pw=$('#mPass');if(pw)pw.innerHTML=passH();
   $('#mSub').textContent=`${S.np} de ${TOTAL} países representados · ${pctTxt(S.pct)}`;
   $('#mCont').innerHTML=`<button class="chip" data-c="" aria-pressed="${!lc}">Todo el mundo</button>`+S.cc.map(c=>`<button class="chip" data-c="${c.k}" aria-pressed="${lc===c.k}">${esc(c.n)} <small>${c.h}/${c.list.length}</small></button>`).join('');
   $('#mConts').innerHTML=S.cc.map(c=>`<button class="li" data-c="${c.k}"><span class="tx"><span class="t">${esc(c.n)}</span><br><span class="s">${pl(c.ll,'llavero','llaveros')} · faltan ${c.list.length-c.h}</span><div class="pb"><i style="width:${c.h/c.list.length*100}%"></i></div></span><span class="v">${c.h}<small> / ${c.list.length}</small></span>${CH}</button>`).join('');
@@ -575,11 +593,17 @@ const ACH=[
   {id:'gift',t:'Muy querido',d:'10 llaveros regalados',ic:'gift',f:s=>[s.orig.regalo,10]},
   {id:'photo',t:'Buen archivo',d:'10 llaveros con foto',ic:'camera',f:s=>[s.withPhoto,10]},
   {id:'dest',t:'Deseo cumplido',d:'Consigue un país de su lista de deseos',ic:'pin',f:s=>[s.destDone,1]},
-  {id:'fav',t:'Joyas de la colección',d:'5 llaveros favoritos',ic:'star',f:s=>[items.filter(i=>i.fav).length,5]}];
+  {id:'fav',t:'Joyas de la colección',d:'5 llaveros favoritos',ic:'star',f:s=>[items.filter(i=>i.fav).length,5]},
+  {id:'dest3',t:'Sueños cumplidos',d:'Consigue 3 países de su lista de deseos',ic:'pin',f:s=>[s.destDone,3]},
+  {id:'story',t:'Cuentacuentos',d:'5 llaveros con su historia escrita',ic:'doc',f:s=>[items.filter(i=>i.notas).length,5]},
+  {id:'allph',t:'Archivo completo',d:'Todas las piezas con foto (mínimo 10)',ic:'camera',f:s=>[s.withPhoto,Math.max(10,s.n)]},
+  {id:'serie',t:'Primera serie',d:'3 piezas en una misma serie',ic:'col',f:s=>{const c={};items.forEach(i=>{if(i.serie)c[i.serie]=(c[i.serie]||0)+1});const b=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return[b?b[1]:0,3,b?b[0]:'']}},
+  {id:'rare',t:'Pieza legendaria',d:'Marca un llavero como legendario',ic:'spark',f:s=>[items.filter(i=>i.rareza==='legendario').length,1]},
+  {id:'vit',t:'Vitrina montada',d:'Expón 6 piezas en tu vitrina',ic:'shelf',f:s=>[typeof KHX!=='undefined'&&KHX.vitOwn()?KHX.vitIds().length:0,6]}];
 function achs(){return ACH.map(a=>{const[c,g,x]=a.f(S);return{...a,c:Math.min(c,g),g,x,done:c>=g}})}
-const FAM={first:'f',c5:'f',c10:'f',c25:'f',c50:'f',c100:'f',p5:'s',p10:'s',p25:'s',p50:'s',allc:'s',compc:'s',viaj:'t',gift:'t',swap:'t',photo:'t',dest:'t',fav:'t'};
+const FAM={first:'f',c5:'f',c10:'f',c25:'f',c50:'f',c100:'f',p5:'s',p10:'s',p25:'s',p50:'s',allc:'s',compc:'s',viaj:'t',gift:'t',swap:'t',photo:'t',dest:'t',fav:'t',dest3:'t',story:'t',allph:'t',serie:'s',rare:'t',vit:'f'};
 const FAMC={f:'#1E3A2C',s:'#4F7A4A',t:'#E8603E'};
-const ICM={key:'col',flag:'flag',globe:'globe',trophy:'trophy',plane:'bag',gift:'gift',swap:'swap',camera:'cam',pin:'wish',star:'star'};
+const ICM={key:'col',flag:'flag',globe:'globe',trophy:'trophy',plane:'bag',gift:'gift',swap:'swap',camera:'cam',pin:'wish',star:'star',doc:'doc',spark:'spark',shelf:'shelf',col:'col'};
 function scallop(cx,cy,r1,r2,n){let d='';for(let k=0;k<n*2;k++){const a=Math.PI*k/n-Math.PI/2,r=k%2?r2:r1;d+=(k?'L':'M')+(cx+r*Math.cos(a)).toFixed(2)+' '+(cy+r*Math.sin(a)).toFixed(2)}return d+'Z'}
 const SC=scallop(50,50,48,44.5,22);
 function pin(a){
@@ -588,11 +612,22 @@ function pin(a){
   if(a.done)return`<svg class="pin" viewBox="0 0 100 100" aria-hidden="true"><path d="${SC}" transform="translate(3 3)" fill="#0A140F" opacity=".9"/><path d="${SC}" fill="#FFD43B" stroke="#1E3A2C" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="50" r="36" fill="${fc}" stroke="#1E3A2C" stroke-width="2.5"/>${inner}<path d="M27 37a26 26 0 0 1 14-14" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linecap="round"/></svg>`;
   const p=a.g?a.c/a.g:0,r=43,L=2*Math.PI*r;
   return`<svg class="pin" viewBox="0 0 100 100" aria-hidden="true"><path d="${SC}" fill="none" style="stroke:var(--line)" stroke-width="2.5" stroke-dasharray="4 4"/><circle cx="50" cy="50" r="36" style="fill:var(--card2)"/>${p>0?`<circle cx="50" cy="50" r="${r}" fill="none" stroke="#FF7A59" stroke-width="4" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L*(1-p)).toFixed(1)}" transform="rotate(-90 50 50)"/>`:''}${inner}</svg>`}
+/* Retos sugeridos: propuestas derivadas de los datos reales, sin rachas ni obligación */
+function retos(){const R=[],ok=items.filter(i=>i.estado==='ok');
+  const np=[...ok].filter(i=>!i.fotos.length).sort((a,b)=>dk(a).localeCompare(dk(b)))[0];if(np)R.push({k:'ed:'+np.id,ic:'cam',t:'Ponle cara a «'+np.nombre+'»',d:'Añade una foto a una pieza que aún no tiene',c:'y'});
+  const ns=[...ok].filter(i=>!i.notas).sort((a,b)=>(b.fav-a.fav)||dk(b).localeCompare(dk(a)))[0];if(ns)R.push({k:'ed:'+ns.id,ic:'doc',t:'Cuenta la historia de «'+ns.nombre+'»',d:'¿Dónde lo encontrasteis? ¿Quién estaba?',c:'g'});
+  const nx=nextDest();if(nx&&BYISO[nx.iso])R.push({k:'go:destinos',ic:'wish',t:'Un llavero de '+BYISO[nx.iso].n,d:'Es el primero de tu lista de deseos',c:'c'});
+  const mc=CONT.find(c=>!S.cs.has(c.k));if(mc&&S.n)R.push({k:'miss',ic:'globe',t:'Tu primer llavero de '+mc.n,d:'Un continente que aún no está en la colección',c:'f'});
+  if(S.n>=3&&!items.some(i=>i.rareza)&&canWrite)R.push({k:'ed:'+(ok.find(i=>i.fav)||ok[0]||{}).id,ic:'spark',t:'Dale una rareza a tu pieza favorita',d:'Común, especial, raro, épico o legendario: tú decides',c:'y'});
+  return R.filter(r=>r.k!=='ed:undefined').slice(0,3)}
+function retosH(){const R=retos();return R.length?`<div class="sec"><h2>Retos sugeridos</h2><span class="sub">sin prisa</span></div><div class="retos">${R.map(r=>`<button class="reto" data-reto="${esc(r.k)}"><span class="ic ${r.c}">${I(r.ic)}</span><span class="tx"><b>${esc(r.t)}</b><span>${esc(r.d)}</span></span>${CH}</button>`).join('')}</div>`:''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-reto]');if(!b)return;const k=b.dataset.reto;
+  if(k.startsWith('ed:')){const i=byId.get(k.slice(3));if(i){if(canWrite)openForm(i);else openDetail(i.id)}}else if(k==='miss')goMissing();else if(k.startsWith('go:'))show(k.slice(3))});
 function renderLogros(){
   if(!S)return;const L=achs(),done=L.filter(a=>a.done),todo=L.filter(a=>!a.done).sort((a,b)=>b.c/b.g-a.c/a.g);
   const bd=a=>`<div class="bdg${a.done?'':' lk'}">${pin(a)}<h3>${esc(a.t)}</h3><p>${esc(a.d)}${a.x&&!a.done?' · mejor: '+esc(a.x):''}</p>${a.done?'<span class="pr">¡Conseguida!</span>':`<div class="pbar"><i style="width:${a.c/a.g*100}%"></i></div><span style="font-size:12px;font-weight:700;color:var(--mute)">${a.c} / ${a.g}</span>`}</div>`;
   $('#aBody').innerHTML=`<div class="ach-h"><div class="big">${done.length}<small> / ${L.length}</small></div><div class="tx"><b>Insignias conseguidas</b><span>${todo[0]?'Siguiente: '+esc(todo[0].t)+' · '+todo[0].c+' de '+todo[0].g:'¡Todas conseguidas!'}</span><div class="bar"><i style="width:${done.length/L.length*100}%"></i></div></div></div>
-   ${done.length?`<div class="sec"><h2>Conseguidas</h2><span class="sub">${done.length}</span></div><div class="badges">${done.map(bd).join('')}</div>`:''}
+   ${retosH()}${done.length?`<div class="sec"><h2>Conseguidas</h2><span class="sub">${done.length}</span></div><div class="badges">${done.map(bd).join('')}</div>`:''}
    ${todo.length?`<div class="sec"><h2>Por conseguir</h2><span class="sub">${todo.length}</span></div><div class="badges">${todo.map(bd).join('')}</div>`:''}`;
 }
 function celebrate(a){if(kcBusy){achQ=a;return}const el=$('#cel');$('#celPin').innerHTML=pin({...a,done:true});$('#celT').textContent=a.t;$('#celP').textContent=a.d;
@@ -616,6 +651,28 @@ function closeCel(){const el=$('#cel');el.classList.remove('on');setTimeout(()=>
 $('#celX').addEventListener('click',closeCel);$('#celGo').addEventListener('click',()=>{closeCel();show('logros')});$('#cel').addEventListener('click',e=>{if(e.target.id==='cel')closeCel()});
 let prevDone=null,quietAch=0;
 function checkNewAch(){if(!S||!loaded)return;const d=new Set(achs().filter(a=>a.done).map(a=>a.id));if(Date.now()<quietAch){prevDone=d;return}if(prevDone){const nw=[...d].filter(x=>!prevDone.has(x));if(nw.length){const a=achs().find(x=>x.id===nw[nw.length-1]);setTimeout(()=>celebrate(a),700)}}prevDone=d}
+
+/* ---------- Diario de la colección: línea temporal derivada de «fecha» (adquisición) o, si falta, de «creado» (alta) ---------- */
+const MESD=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];let dY='';
+function renderDiario(){if(!S)return;const q=norm($('#tq').value);
+  const all=items.map(i=>({i,d:i.fecha||(i.creado||'').slice(0,10),acq:!!i.fecha})).filter(x=>isDate(x.d));
+  const ys=[...new Set(all.map(x=>x.d.slice(0,4)))].sort().reverse();if(dY&&!ys.includes(dY))dY='';
+  $('#tYears').innerHTML=ys.length>1?`<button class="chip" data-y="" aria-pressed="${!dY}">Todos</button>`+ys.map(y=>`<button class="chip" data-y="${y}" aria-pressed="${dY===y}">${y} <small>${all.filter(x=>x.d.startsWith(y)).length}</small></button>`).join(''):'';
+  const L=all.filter(x=>(!dY||x.d.startsWith(dY))&&(!q||norm([x.i.nombre,x.i.pais,x.i.ciudad,x.i.serie,x.i.lugar,x.i.notas].join(' ')).includes(q))).sort((a,b)=>b.d.localeCompare(a.d)||(b.i.creado||'').localeCompare(a.i.creado||''));
+  $('#tSub').textContent=all.length?`${pl(all.length,'pieza','piezas')} en el tiempo${ys.length?' · desde '+ys[ys.length-1]:''}`:'Aún no hay piezas que ordenar';
+  const und=items.length-all.length;
+  let out='',yy='',mm='';
+  for(const x of L){const y=x.d.slice(0,4),m=+x.d.slice(5,7)-1;if(y!==yy){if(yy)out+='</ol></section>';out+=`<section class="tyear"><h2 class="ty">${y}<small>${pl(L.filter(z=>z.d.startsWith(y)).length,'pieza','piezas')}</small></h2><ol class="tlin">`;yy=y;mm=''}
+    if(String(m)!==mm){out+=`<li class="tm" aria-hidden="true">${MESD[m]}</li>`;mm=String(m)}
+    const i=x.i,f=i.fotos[0];
+    out+=`<li><button class="te" data-id="${esc(i.id)}"><span class="dot"></span><span class="th">${f?`<img src="${url(f)}" alt="" loading="lazy" decoding="async">`:ICO}</span><span class="tx"><b>${esc(i.nombre)}</b><span class="pl">${i.p?flag(i.p.iso)+' ':''}${esc(place(i)||'Origen sin indicar')}</span><span class="dt${x.acq?'':' add'}">${x.acq?'Adquirido el '+esc(fmtD(x.d)):'Añadido a la colección el '+esc(fmtD(x.d))}</span>${i.notas?`<q>${esc(i.notas)}</q>`:''}</span></button></li>`}
+  if(yy)out+='</ol></section>';
+  $('#tBody').innerHTML=out||`<div class="empty"><p>${all.length?'Ninguna pieza coincide con la búsqueda.':'Cuando guardes llaveros aparecerán aquí, ordenados por fecha.'}</p></div>`;
+  $('#tNote').hidden=!und;$('#tNote').textContent=und?`${pl(und,'pieza no tiene','piezas no tienen')} fecha y no aparece${und===1?'':'n'} en la cronología.`:'';
+  if(cur==='diario'&&typeof MV!=='undefined')MV.list($('#tBody'))}
+$('#tq').addEventListener('input',renderDiario);
+$('#tYears').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;dY=b.dataset.y;renderDiario()});
+$('#tBody').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b&&typeof KHX!=='undefined')KHX.openDetailVT(b.dataset.id,b);else if(b)openDetail(b.dataset.id)});
 
 /* ---------- Más y Configuración ---------- */
 function daysSince(iso){return iso?Math.floor((Date.now()-new Date(iso).getTime())/864e5):null}
@@ -659,7 +716,7 @@ $('#bExpZip').addEventListener('click',async()=>{
   try{const Z=await loadJSZip(),zip=new Z(),data=backupData(),ids=[...new Set(items.flatMap(used))],files={},missing=[];
     for(let k=0;k<ids.length;k++){const id=ids[k];iProg(`Copiando fotos ${k+1} de ${ids.length}…`,ids.length?k/ids.length*.9:0);
       try{const r=await fetch(url(id));if(!r.ok)throw 0;const b=await r.blob();const name=`fotos/${id.replace(/[^A-Za-z0-9_-]/g,'_')}.${extOf(b.type)}`;zip.file(name,b);files[id]=name}catch(_){missing.push(id)}}
-    const man={app:APP_ID,formato:1,schema:SCHEMA,completa:true,exportado:new Date().toISOString(),llaveros:data.llaveros.length,destinos:data.destinos.length,fotos:Object.keys(files).length,archivosFotos:files,fotosNoIncluidas:missing};
+    const man={app:APP_ID,formato:1,schema:SCHEMA,completa:true,exportado:new Date().toISOString(),llaveros:data.llaveros.length,destinos:data.destinos.length,fotos:Object.keys(files).length,archivosFotos:files,fotosNoIncluidas:missing,vitrina:typeof KHX!=='undefined'&&KHX.vitOwn()?KHX.vitIds():undefined};
     zip.file('manifest.json',JSON.stringify(man,null,2));zip.file('llaveros.json',JSON.stringify(data.llaveros,null,2));zip.file('destinos.json',JSON.stringify(data.destinos,null,2));
     zip.file('LEEME.txt','Copia de seguridad de la Colección de llaveros.\nPara restaurarla: Configuración > Importar copia, y elige este archivo .zip.\nContiene manifest.json, llaveros.json, destinos.json y la carpeta fotos/.\n');
     iProg('Comprimiendo…',.95);const blob=await zip.generateAsync({type:'blob',compression:'STORE'});const fn=`coleccion-llaveros-${today()}.zip`;
@@ -695,7 +752,7 @@ async function readBackup(f){
     const it=normalize(r.id,r),st=byId.has(r.id)?'existe':(sigs.has(sig(it))?'duplicado':'nuevo');valid.push({r,it,st})});
   const dv=(Array.isArray(dests)?dests:[]).filter(d=>d&&BYISO[d.iso]);
   const files={};if(zip&&man.archivosFotos&&typeof man.archivosFotos==='object')for(const id in man.archivosFotos){const n=man.archivosFotos[id];if(okId(id)&&typeof n==='string'&&zip.file(n))files[id]=n}
-  return{zip,man,valid,errors,dests:dv,files,full:!!zip};
+  return{zip,man,valid,errors,dests:dv,files,full:!!zip,vitrina:man&&Array.isArray(man.vitrina)?man.vitrina:null};
 }
 function showPlan(P){
   const nN=P.valid.filter(v=>v.st==='nuevo').length,nE=P.valid.filter(v=>v.st==='existe').length,nD=P.valid.filter(v=>v.st==='duplicado').length,nDest=P.dests.filter(d=>!dest.has(d.iso)).length;
@@ -727,6 +784,7 @@ async function runImport(P,over,dup){quietAch=Date.now()+600000;
     catch(e){errs.push(`«${it.nombre}»: ${e&&e.code==='quota_exceeded'?'sin espacio':'no se pudo guardar'}`)}}
   let nd=0;const hasProx=!!nextDest();
   for(const d of P.dests){if(dest.has(d.iso))continue;try{await dcol.doc(d.iso).set({iso:d.iso,nota:typeof d.nota==='string'?d.nota.slice(0,500):'',proximo:!!d.proximo&&!hasProx,creado:typeof d.creado==='string'?d.creado:new Date().toISOString()});nd++}catch(_){errs.push(`Destino ${BYISO[d.iso].n}: no se pudo guardar`)}}
+  if(Array.isArray(P.vitrina)&&typeof KHX!=='undefined'&&!KHX.vitOwn()&&metaRef){const ids=P.vitrina.filter(id=>typeof id==='string'&&(byId.has(id)||P.valid.some(v=>v.r&&v.r.id===id))).slice(0,6);if(ids.length)try{await writeMeta({vitrina:ids})}catch(_){}}
   busy=false;
   quietAch=Date.now()+4000;checkNewAch();$('#iB').innerHTML=`<p style="margin:0 0 10px;font-weight:700">${errs.length?'Importación terminada con avisos':'Importación completada'}</p><div class="box" style="margin-bottom:12px">
     <div class="fr"><span>Añadidos</span><b>${ok}</b></div><div class="fr"><span>Actualizados</span><b>${upd}</b></div><div class="fr"><span>Omitidos</span><b>${P.valid.length-todo.length+P.errors.length}</b></div>
@@ -794,8 +852,8 @@ async function cardItem(i){await fonts();const W=1080,H=1350,c=canvas(W,H),x=c.g
   rr(x,ph.X+24,ph.Y+24,nw,58,29);x.fillStyle=YEL;x.fill();x.lineWidth=3;x.strokeStyle=FOREST;x.stroke();x.fillStyle=FOREST;x.textBaseline='middle';x.textAlign='left';x.fillText(nt,ph.X+46,ph.Y+54);
   x.textBaseline='alphabetic';x.fillStyle=FOREST;const s=fit(x,i.nombre,W-220,78,`700 {s}px ${DF}`);x.font=`700 ${s}px ${DF}`;x.fillText(i.nombre,110,ph.Y+ph.h+110);
   x.font=`700 40px ${SF}`;x.fillStyle='rgba(30,58,44,.85)';const pl_=(i.p?flag(i.p.iso)+'  ':'')+(place(i)||'Origen sin indicar');x.fillText(pl_,110,ph.Y+ph.h+175);
-  const tags=[{comprado:'Comprado',regalo:'Regalo'}[i.origen]||'',i.fecha?fmtD(i.fecha):''].filter(Boolean).join('  ·  ');
-  if(tags){x.font=`600 32px ${SF}`;x.fillStyle='rgba(30,58,44,.65)';x.fillText(tags,110,ph.Y+ph.h+225)}
+  const tags=[{comprado:'Comprado',regalo:'Regalo'}[i.origen]||'',i.fecha?fmtD(i.fecha):'',i.rareza?RAR[i.rareza][0]:'',i.serie||''].filter(Boolean).join('  ·  ');
+  if(tags){x.font=`600 32px ${SF}`;x.fillStyle='rgba(30,58,44,.65)';x.fillText(tags,110,ph.Y+ph.h+225,W-220)}
   brandFoot(x,W,H);return toBlob(c,'image/png')}
 async function cardCollection(){await fonts();const W=1080,H=1350,c=canvas(W,H),x=c.getContext('2d');backdrop(x,W,H);
   x.fillStyle=FOREST;x.textAlign='left';x.font=`700 44px ${DF}`;x.fillText('Mi colección',80,150);
@@ -813,10 +871,31 @@ async function cardCollection(){await fonts();const W=1080,H=1350,c=canvas(W,H),
     try{const img=await loadImg(url(pics[k].fotos[0]));drawPhoto(x,img,X,Y,G.cw,G.ch,CUT.has(pics[k].fotos[0]))}catch(_){}}
   const top=S.rank.filter(r=>r.f).slice(0,8).map(r=>r.f).join('  ');if(top){x.font=`46px ${SF}`;x.textAlign='center';x.fillText(top,W/2,np>3?1212:np?950:760)}
   x.textAlign='left';brandFoot(x,W,H);return toBlob(c,'image/png')}
-let shareBlob=null,shareName='';
-async function openShare(kind,i){const ov='ovSh';$('#shImg').removeAttribute('src');$('#shGo').disabled=true;$('#shT').textContent=kind==='item'?'Compartir llavero':'Compartir colección';openOv(ov);
-  try{shareBlob=kind==='item'?await cardItem(i):await cardCollection();shareName=kind==='item'?`KEYHUNT ${i.nombre}.png`.replace(/[^\p{L}\p{N} ._-]/gu,''):'KEYHUNT mi coleccion.png';
-    const u=URL.createObjectURL(shareBlob);$('#shImg').src=u;$('#shGo').disabled=false}
+async function cardVit(){await fonts();const W=1080,H=1350,c=canvas(W,H),x=c.getContext('2d');backdrop(x,W,H);
+  x.fillStyle=FOREST;x.textAlign='left';x.textBaseline='alphabetic';x.font=`700 46px ${DF}`;x.fillText('Mi vitrina',80,150);x.font=`600 30px ${SF}`;x.fillStyle='rgba(30,58,44,.7)';x.fillText('Las joyas de la colección',80,200);
+  rr(x,60,240,W-120,920,44);const gw=x.createLinearGradient(0,240,0,1160);gw.addColorStop(0,'#B8834F');gw.addColorStop(1,'#8A5A34');x.fillStyle=gw;x.fill();
+  rr(x,84,264,W-168,872,30);x.fillStyle='#16271E';x.fill();
+  const L=vitPieces().slice(0,6),cw=(W-168-60)/3,ch=(872-50)/2;
+  for(let k=0;k<6;k++){const X=84+20+(k%3)*(cw+10),Y=264+16+Math.floor(k/3)*(ch+18);
+    const g=x.createRadialGradient(X+cw/2,Y,10,X+cw/2,Y+ch*.4,ch*.75);g.addColorStop(0,'rgba(255,226,150,.55)');g.addColorStop(1,'rgba(255,226,150,0)');rr(x,X,Y,cw,ch,18);x.fillStyle='#1E3A2C';x.fill();x.fillStyle=g;x.fill();
+    const i=L[k];if(!i)continue;
+    if(i.fotos[0]){try{const img=await loadImg(url(i.fotos[0]));drawPhoto(x,img,X+22,Y+26,cw-44,ch-110,CUT.has(i.fotos[0]))}catch(_){}}
+    rr(x,X+18,Y+ch-70,cw-36,50,12);x.fillStyle='#E9C95D';x.fill();x.fillStyle=FOREST;x.textAlign='center';const fs=fit(x,i.nombre,cw-60,28,`700 {s}px ${SF}`);x.font=`700 ${fs}px ${SF}`;x.textBaseline='middle';x.fillText(i.nombre,X+cw/2,Y+ch-44);x.textBaseline='alphabetic';x.textAlign='left'}
+  brandFoot(x,W,H);return toBlob(c,'image/png')}
+function yearPick(){const ys=[...new Set(items.map(i=>dk(i).slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse();const now=String(new Date().getFullYear());return ys.includes(now)?now:(ys[0]||now)}
+async function cardYear(y){await fonts();const W=1080,H=1350,c=canvas(W,H),x=c.getContext('2d');backdrop(x,W,H);
+  const L=items.filter(i=>dk(i).slice(0,4)===y).sort((a,b)=>dk(a).localeCompare(dk(b))),P=new Set(L.map(i=>i.p&&i.p.iso).filter(Boolean));
+  x.fillStyle=FOREST;x.textAlign='left';x.font=`700 44px ${DF}`;x.fillText('Mi año en llaveros',80,150);
+  glass(x,60,200,W-120,400,56);x.font=`700 200px ${DF}`;x.fillText(y,110,440);
+  x.font=`700 44px ${SF}`;x.fillText(`${L.length} ${L.length===1?'llavero':'llaveros'}  ·  ${P.size} ${P.size===1?'país':'países'}`,116,530);
+  const pics=L.filter(i=>i.fotos[0]).slice(-6),cw=(W-160-40)/3;
+  for(let k=0;k<pics.length;k++){const X=80+(k%3)*(cw+20),Y=650+Math.floor(k/3)*250;try{const img=await loadImg(url(pics[k].fotos[0]));drawPhoto(x,img,X,Y,cw,230,CUT.has(pics[k].fotos[0]))}catch(_){}}
+  const fl=[...P].slice(0,9).map(flag).join('  ');if(fl){x.font=`46px ${SF}`;x.textAlign='center';x.fillText(fl,W/2,pics.length>3?1212:pics.length?950:700)}
+  x.textAlign='left';brandFoot(x,W,H);return toBlob(c,'image/png')}
+let shareBlob=null,shareName='',shareUrl='';
+async function openShare(kind,i){const ov='ovSh';$('#shImg').removeAttribute('src');if(shareUrl){URL.revokeObjectURL(shareUrl);shareUrl=''}$('#shGo').disabled=true;const y=kind==='year'?yearPick():'';$('#shT').textContent={item:'Compartir llavero',vit:'Compartir mi vitrina',year:'Resumen de '+y}[kind]||'Compartir colección';openOv(ov);
+  try{shareBlob=kind==='item'?await cardItem(i):kind==='vit'?await cardVit():kind==='year'?await cardYear(y):await cardCollection();shareName=kind==='item'?`KEYHUNT ${i.nombre}.png`.replace(/[^\p{L}\p{N} ._-]/gu,''):kind==='vit'?'KEYHUNT mi vitrina.png':kind==='year'?`KEYHUNT resumen ${y}.png`:'KEYHUNT mi coleccion.png';
+    const u=URL.createObjectURL(shareBlob);shareUrl=u;$('#shImg').src=u;$('#shGo').disabled=false}
   catch(e){closeOv($('#'+ov));toast('No se pudo crear la imagen')}}
 async function doShare(){if(!shareBlob)return;const file=new File([shareBlob],shareName,{type:'image/png'});
   if(window.__KH_STANDALONE&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -824,11 +903,55 @@ async function doShare(){if(!shareBlob)return;const file=new File([shareBlob],sh
   const u=URL.createObjectURL(shareBlob),a=document.createElement('a');a.href=u;a.download=shareName;document.body.appendChild(a);a.click();a.remove()}
 
 /* ---------- 4. Vitrina: estantes por país con los llaveros colgados ---------- */
-function shelfH(list){const groups=new Map();
-  for(const i of list){const k=i.p?i.p.iso:(i.pais?'~'+i.pais:'~');if(!groups.has(k))groups.set(k,{k,f:i.p?flag(i.p.iso):'',n:i.p?i.p.n||i.pais:(i.pais||'Sin país'),L:[]});groups.get(k).L.push(i)}
-  const G=[...groups.values()].sort((a,b)=>b.L.length-a.L.length||a.n.localeCompare(b.n,'es'));
-  return G.map(g=>`<section class="shelf"><h3>${g.f?`<span class="fl">${g.f}</span>`:''}<span>${esc(g.n)}</span><em>${g.L.length}</em></h3>
-    <div class="rail" aria-hidden="true"></div><div class="shrow">${g.L.map(i=>{const f=i.fotos[0],cut=f&&CUT.has(f);return`<button class="hang${cut?' cut':''}${i.estado!=='ok'?' '+i.estado:''}" data-id="${esc(i.id)}" aria-label="${esc(i.nombre)}"><i class="hook"></i><span class="obj">${f?`<img src="${url(f)}" alt="" loading="lazy" decoding="async">`:`<b>${esc((i.nombre||'?').slice(0,1))}</b>`}</span><span class="nm">${esc(i.nombre)}</span></button>`}).join('')}</div></section>`).join('')}
+/* Vitrina personal: hasta 6 piezas elegidas (meta.vitrina, opcional). Si no hay elección guardada se sugieren los favoritos sin escribir nada. */
+const VMAX=6;let vgrp=(()=>{try{return localStorage.getItem('kh-vgrp')||'pais'}catch(_){return'pais'}})();
+function vitOwn(){return Array.isArray(meta.vitrina)}
+function vitIds(){return vitOwn()?meta.vitrina.filter(id=>typeof id==='string'&&byId.has(id)).slice(0,VMAX):[]}
+function vitPieces(){if(vitOwn())return vitIds().map(id=>byId.get(id));return items.filter(i=>i.fav&&i.estado==='ok').sort((a,b)=>dk(b).localeCompare(dk(a))).slice(0,VMAX)}
+const inVit=id=>vitOwn()&&vitIds().includes(id);
+function nicheH(i,k){if(!i)return`<div class="niche emp"><span class="spot"></span>${canWrite?`<button class="add" data-vact="edit" aria-label="Elegir una pieza para el hueco ${k+1}">${I('plus')}</button>`:''}<span class="plate"><b>Hueco libre</b></span></div>`;
+  const f=i.fotos[0],cut=f&&CUT.has(f),n=S&&S.no.get(i.id);
+  return`<div class="niche${i.rareza?' rz-'+i.rareza:''}"><span class="spot"></span><button class="pc${cut?' cut':''}${f?'':' nof'}" data-id="${esc(i.id)}" aria-label="${esc(i.nombre)}${i.pais?', '+esc(i.pais):''}"><i class="hk"></i><span class="ob">${f?`<img src="${url(f)}" alt="" loading="lazy" decoding="async">`:`<b>${esc((i.nombre||'?').slice(0,1))}</b>`}</span></button><span class="plate"><small>${NO(n)}</small><b>${esc(i.nombre)}</b></span></div>`}
+function vitH(){const L=vitPieces(),own=vitOwn(),cells=Array.from({length:VMAX},(_,k)=>L[k]||null);
+  if(!own&&!L.length&&!canWrite)return'';
+  const sub=own?(L.length?`${L.length} de ${VMAX} piezas expuestas`:'Elige las piezas que quieres exponer'):(L.length?'Sugerencia: tus favoritos. Elige las tuyas cuando quieras':'Marca favoritos o elige piezas para exponer');
+  return`<section class="vit" aria-labelledby="vitT"><div class="vit-h"><div><span class="eb">Mi vitrina</span><h2 id="vitT">Las joyas de la colección</h2><p>${sub}</p></div><div class="vit-b">${L.length?`<button class="x" data-vact="share" aria-label="Compartir la vitrina como imagen">${I('share')}</button>`:''}${canWrite?`<button class="btn sm" data-vact="edit">${I('edit')}Elegir</button>`:''}</div></div>
+  <div class="case" id="vCase"><div class="case-in"><div class="crown" aria-hidden="true"><i></i><i></i><i></i></div><div class="nich">${cells.map(nicheH).join('')}</div><span class="glass" aria-hidden="true"></span></div><div class="base" aria-hidden="true"></div></div></section>`}
+const GRP=[['pais','País'],['cont','Continente'],['serie','Serie'],['rar','Rareza']];
+function groupsOf(list){const m=new Map(),add=(k,o,i)=>{if(!m.has(k))m.set(k,{k,...o,L:[]});m.get(k).L.push(i)};
+  for(const i of list){if(vgrp==='cont')add(i.cont||'~',{f:'',n:i.cont?CN(i.cont):'Sin continente',o:i.cont?0:1},i);
+    else if(vgrp==='serie')add(i.serie?'s:'+norm(i.serie):'~',{f:'',n:i.serie||'Sin serie',o:i.serie?0:1},i);
+    else if(vgrp==='rar')add(i.rareza||'~',{f:i.rareza?`<i class="gem r${RAR[i.rareza][1]}"></i>`:'',n:i.rareza?RAR[i.rareza][0]:'Sin rareza',o:i.rareza?-RAR[i.rareza][1]:1},i);
+    else{const k=i.p?i.p.iso:(i.pais?'~'+i.pais:'~');add(k,{f:i.p?`<span class="fl">${flag(i.p.iso)}</span>`:'',n:i.p?i.p.n||i.pais:(i.pais||'Sin país'),o:k==='~'?1:0},i)}}
+  return[...m.values()].sort((a,b)=>vgrp==='rar'?a.o-b.o:(a.o-b.o)||b.L.length-a.L.length||a.n.localeCompare(b.n,'es'))}
+function shelfH(list){const G=groupsOf(list);
+  return vitH()+`<div class="vgrp" role="group" aria-label="Agrupar los llaveros colgados por"><span>Colgados por</span>${GRP.map(([k,t])=>`<button class="chip" data-vg="${k}" aria-pressed="${vgrp===k}">${t}</button>`).join('')}</div>`+
+  G.map(g=>`<section class="shelf"><h3>${g.f}<span>${esc(g.n)}</span><em>${g.L.length}</em></h3>
+    <div class="rail" aria-hidden="true"></div><div class="shrow">${g.L.map(i=>{const f=i.fotos[0],cut=f&&CUT.has(f);return`<button class="hang${cut?' cut':''}${i.estado!=='ok'?' '+i.estado:''}" data-id="${esc(i.id)}" aria-label="${esc(i.nombre)}"><i class="hook"></i><span class="obj">${f?`<img src="${url(f)}" alt="" loading="lazy" decoding="async">`:`<b>${esc((i.nombre||'?').slice(0,1))}</b>`}${i.rareza?`<i class="gem r${RAR[i.rareza][1]}" aria-hidden="true"></i>`:''}</span><span class="nm">${esc(i.nombre)}</span></button>`}).join('')}</div></section>`).join('')}
+/* inclinación de la vitrina al tocar o mover el puntero (suave y acotada; sin movimiento si se pide reducirlo) */
+let tiltEl=null,tiltRaf=0;
+function tiltAt(e){const el=e.target.closest&&e.target.closest('#vCase');if(!el||reduce())return;const r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+  cancelAnimationFrame(tiltRaf);tiltRaf=requestAnimationFrame(()=>{const ci=el.firstElementChild;ci.style.setProperty('--ry',(px*7).toFixed(2)+'deg');ci.style.setProperty('--rx',(-py*5).toFixed(2)+'deg');ci.style.setProperty('--gx',(px*100+50).toFixed(1)+'%');ci.classList.add('tilt')});tiltEl=el}
+function tiltOff(){if(!tiltEl)return;const ci=tiltEl.firstElementChild;cancelAnimationFrame(tiltRaf);ci.classList.remove('tilt');ci.style.setProperty('--rx','0deg');ci.style.setProperty('--ry','0deg');ci.style.setProperty('--gx','50%');tiltEl=null}
+document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)tiltAt(e);else if(tiltEl)tiltOff()},{passive:true});
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#vCase'))tiltAt(e)},{passive:true});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(e.pointerType!=='mouse')tiltOff()},{passive:true}));
+document.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&tiltEl&&!tiltEl.contains(e.relatedTarget))tiltOff()},{passive:true});
+/* elegir piezas */
+let vSel=[];
+function drawVPick(){const q=norm($('#vq').value);const L=items.filter(i=>!q||norm([i.nombre,i.pais,i.ciudad,i.serie].join(' ')).includes(q)).sort((a,b)=>(vSel.includes(b.id)-vSel.includes(a.id))||(b.fav-a.fav)||dk(b).localeCompare(dk(a)));
+  $('#vCount').textContent=`${vSel.length} / ${VMAX}`;$('#vSave').textContent=vSel.length?'Guardar vitrina':'Dejar la vitrina vacía';
+  $('#vList').innerHTML=L.length?L.map(i=>{const k=vSel.indexOf(i.id),f=i.fotos[0];return`<button class="vpk" data-vp="${esc(i.id)}" aria-pressed="${k>=0}" ${k<0&&vSel.length>=VMAX?'aria-disabled="true"':''}><span class="th">${f?`<img src="${url(f)}" alt="" loading="lazy">`:ICO}</span><span class="tx"><b>${esc(i.nombre)}</b><span>${i.p?flag(i.p.iso)+' ':''}${esc(i.pais||'Origen sin indicar')}${i.rareza?' · '+RAR[i.rareza][0]:''}</span></span><span class="ck">${k>=0?k+1:''}</span></button>`}).join(''):'<p class="mute" style="text-align:center;padding:20px 0">Ninguna pieza coincide</p>'}
+function openVPick(){if(!canWrite||!metaRef){toast('Solo lectura: no puedes cambiar la vitrina');return}vSel=vitOwn()?vitIds():vitPieces().map(i=>i.id);$('#vq').value='';drawVPick();openOv('ovV')}
+async function saveVit(ids,msg){try{await writeMeta({vitrina:ids.slice(0,VMAX)});toast(msg||'Vitrina guardada');renderColeccion();if(typeof renderInicio==='function')renderInicio()}catch(_){toast('No se pudo guardar la vitrina')}}
+function initVit(){
+  $('#vList').addEventListener('click',e=>{const b=e.target.closest('[data-vp]');if(!b)return;const id=b.dataset.vp,k=vSel.indexOf(id);if(k>=0)vSel.splice(k,1);else if(vSel.length<VMAX)vSel.push(id);else{toast(`Caben ${VMAX} piezas: quita una antes`);return}drawVPick()});
+  $('#vq').addEventListener('input',drawVPick);$('#vClear').addEventListener('click',()=>{vSel=[];drawVPick()});
+  $('#vSave').addEventListener('click',async()=>{const b=$('#vSave');b.disabled=true;await saveVit(vSel);b.disabled=false;closeOv($('#ovV'))});
+  document.addEventListener('click',e=>{const v=e.target.closest('[data-vact]');if(v){e.preventDefault();if(v.dataset.vact==='edit')openVPick();else if(v.dataset.vact==='share')openShare('vit');return}
+    const g=e.target.closest('[data-vg]');if(g){vgrp=g.dataset.vg;try{localStorage.setItem('kh-vgrp',vgrp)}catch(_){}renderColeccion()}})}
+async function toggleVit(i){if(!canWrite||!metaRef)return;const cur=vitOwn()?vitIds():vitPieces().map(x=>x.id);
+  if(cur.includes(i.id)){await saveVit(cur.filter(x=>x!==i.id),'Retirado de la vitrina')}else{if(cur.length>=VMAX){toast(`La vitrina está llena (${VMAX}). Quita una pieza desde «Elegir»`);return}await saveVit([...cur,i.id],'Expuesto en tu vitrina')}}
 
 /* ---------- 5. Transición: la foto crece desde la tarjeta hasta la ficha ---------- */
 const canVT=()=>!!document.startViewTransition&&!reduce();
@@ -869,8 +992,8 @@ function bindCrop(){const st=$('#crStage');
     catch(e){toast('No se pudo guardar el encuadre')}finally{b.disabled=false}});
   addEventListener('resize',()=>{if(!$('#ovCr').hidden)drawCrop()})}
 
-function init(){bindBackup();bindCrop();$('#shGo').addEventListener('click',doShare)}
-return{init,renderBackup,checkDup,findDup,similar,openShare,shelfH,openDetailVT,openCrop,cardItem,cardCollection,drawCrop,CR};
+function init(){initVit();bindBackup();bindCrop();$('#shGo').addEventListener('click',doShare)}
+return{init,initVit,toggleVit,inVit,vitOwn,vitIds,vitPieces,renderBackup,checkDup,findDup,similar,openShare,shelfH,openDetailVT,openCrop,cardItem,cardCollection,drawCrop,CR};
 })();
 KHX.init();window.KHX=KHX;
 
