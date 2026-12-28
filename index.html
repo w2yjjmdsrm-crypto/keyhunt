@@ -1685,14 +1685,15 @@ html.cine #ovD .gal::before{color:var(--b3ink)!important;font-family:var(--disp)
 /* Base · expositor giratorio: el cartel 3D del expositor hace de cabecera */
 html.has3d .pplate{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;padding:0!important;border:0!important;margin:0!important}
 html.has3d .hud-snd{position:absolute!important;right:0!important;top:-2px!important;width:44px!important;height:44px!important;border:2px solid var(--b3ink)!important;background:#fff!important;border-radius:50%!important}
-html.has3d .hud-stats{display:flex!important;justify-content:flex-start!important;gap:12px!important;top:calc(var(--top) + 12px)!important;right:calc(var(--pad) + 54px)!important;background:none!important;border:0!important;border-radius:0!important;overflow:visible!important;flex-wrap:nowrap}
-html.has3d .hud-stats .hs4{flex-direction:row!important;align-items:baseline!important;gap:3px!important;padding:0!important;border:0!important}
-html.has3d .hud-stats .hs4+.hs4{border-left:0!important}
-html.has3d .hud-stats .hs4 b{font-size:17px!important}html.has3d .hud-stats .hs4 small{font-size:12px!important}
+html.has3d .hud-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important;align-items:center;top:calc(var(--top) + 10px)!important;left:var(--pad)!important;right:calc(var(--pad) + 54px)!important;height:44px;box-sizing:border-box;background:#fff!important;border:2px solid var(--b3ink)!important;border-radius:999px!important;overflow:hidden!important;padding:0 6px}
+html.has3d .hud-stats .hs4{flex-direction:column!important;align-items:center!important;justify-content:center;gap:0!important;padding:0!important;border:0!important;line-height:1;min-width:0}
+html.has3d .hud-stats .hs4+.hs4{border-left:1.5px solid rgba(29,29,34,.25)!important}
+html.has3d .hud-stats .hs4 b{font-size:16px!important;line-height:1.05}html.has3d .hud-stats .hs4 small{font-size:10px!important;font-weight:600!important;color:var(--mute)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html.has3d .hud-top{top:calc(var(--top) + 10px)!important}
+html.has3d .hud-snd{top:0!important}
 html.has3d .hud-hint{display:none!important}
-html.has3d .hud-front{bottom:8px!important;gap:3px!important}
-html.has3d .hud-front h2{font-size:20px!important}
-html.has3d .hud-front p{font-size:13px!important;max-width:230px;text-wrap:balance}
+html.has3d .hud-front{bottom:14px!important;gap:0!important}
+html.has3d .hud-front h2,html.has3d .hud-front p{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;margin:0!important;white-space:nowrap}
 /* movimiento suave por defecto */
 @media (prefers-reduced-motion:reduce){.tab-ind,.btn,.kc4{transition:none!important}.hud-front.flip h2,.hud-front.flip p,.hud-front.flip .rzc{animation:none}}
 </style>
