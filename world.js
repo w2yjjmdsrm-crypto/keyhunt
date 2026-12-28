@@ -47,7 +47,7 @@ void main(){vec2 uv=vU+uPar*.01;float asp=uRes.x/uRes.y;float y=uv.y;
  vec2 sp=vec2(.5,.62);float d=length((uv-sp)*vec2(asp,1.));c+=vec3(1.,.97,.9)*exp(-d*3.2)*.12;
  float cl=n(vec2(uv.x*asp*1.6+uT*.008,uv.y*3.2));c+=vec3(.02,.015,.01)*smoothstep(.45,.9,cl)*smoothstep(.3,.8,y);
  c+=(h(uv*uRes)-.5)*.012;
- c*=1.-.06*pow(length(vU-.5)*1.3,2.);o=vec4(c*mix(1.,uDim,.5),1.);}`;
+ c*=1.-.06*pow(abs(vU.x-.5)*1.3,2.)*(1.-smoothstep(.75,1.,vU.y));c=mix(c,vec3(.976,.961,.941),smoothstep(.9,1.,vU.y));o=vec4(c*mix(1.,uDim,.5),1.);}`;
 const VS_MESH=`#version 300 es
 in vec3 aP;in vec3 aN;in vec2 aU;in float aK;uniform mat4 uM,uV,uP;out vec3 vN,vW;out vec2 vU;out float vK;
 void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=mat3(uM)*aN;vU=aU;vK=aK;gl_Position=uP*uV*w;}`;

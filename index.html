@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#F7F3EC">
+<meta name="theme-color" content="#F9F5F0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -29,7 +29,7 @@
  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--pad:max(5vw,16px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{background-color:#F7F3EC;touch-action:pan-x pan-y;overflow-x:hidden;overscroll-behavior-x:none;overscroll-behavior-y:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+html{background-color:#F9F5F0;touch-action:pan-x pan-y;overflow-x:hidden;overscroll-behavior-x:none;overscroll-behavior-y:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--sans);width:100%;max-width:100vw;overflow-x:hidden;overscroll-behavior-x:none;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased;min-height:100dvh}
 h1,h2,h3{margin:0;line-height:1.12;color:var(--ink);text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -80,7 +80,7 @@ svg.f{width:24px;height:24px;flex:none;fill:currentColor;stroke:none}
 
 </head>
 <body>
-<canvas id="w4" aria-hidden="true"></canvas><div id="w4veil" aria-hidden="true"></div><div id="sbar" aria-hidden="true"></div><div class="cine-hit" id="cineHit" aria-hidden="true"></div><div id="w4flash" aria-hidden="true"></div>
+<canvas id="w4" aria-hidden="true"></canvas><div id="w4veil" aria-hidden="true"></div><div class="cine-hit" id="cineHit" aria-hidden="true"></div><div id="w4flash" aria-hidden="true"></div>
 <div id="splash" role="img" aria-label="KEYHUNT">
 <svg class="splArt" viewBox="0 0 300 290" aria-hidden="true">
  <ellipse class="sShadow" cx="150" cy="272" rx="78" ry="8" fill="rgba(30,58,44,.16)" style="transform-origin:150px 272px"/>
@@ -1246,9 +1246,9 @@ html[data-style=confort] .toast{bottom:calc(var(--bot) + 162px)}
  --disp:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
  --panel:rgba(255,253,249,.88);
 }
-html{background:var(--paper)}
-body{background:linear-gradient(180deg,#FAF7F1 0%,#F4EEE4 60%,#EFE7DA 100%) fixed;color:var(--text)}
-html.has3d.on-hub body,html.has3d.on-trophy body{background:var(--paper)}
+html{background:#F9F5F0}
+body{background:linear-gradient(180deg,#F9F5F0 0%,#F4EEE4 60%,#EFE7DA 100%) fixed;color:var(--text)}
+html.has3d.on-hub body,html.has3d.on-trophy body{background:#F9F5F0}
 #w4{position:fixed;inset:0;z-index:0;display:block;touch-action:none;pointer-events:none}
 html:not(.on-hub):not(.on-trophy):not(.cine):not(.rew) #w4{visibility:hidden}
 html.no3d #w4,html.no3d #hub .hud-arr,html.no3d #hHint{display:none}
@@ -1257,9 +1257,6 @@ html.cine #w4,html.rew #w4{z-index:49}
 /* velo esmerilado: al bajar, la escena sigue detrás pero se aparta */
 #w4veil{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;background:rgba(247,243,236,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 html:not(.on-hub):not(.on-trophy) #w4veil,html.cine #w4veil,html.rew #w4veil{display:none}
-/* franja de la barra de estado: legible sin tapar lo que pasa por detrás */
-#sbar{position:fixed;left:0;right:0;top:0;height:calc(var(--top) + 6px);z-index:40;pointer-events:none;background:linear-gradient(180deg,rgba(43,38,34,.30),rgba(43,38,34,0))}
-html:not(.standalone) #sbar{display:none}
 #w4flash{position:fixed;inset:0;z-index:60;pointer-events:none;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.95),rgba(255,250,240,.4) 45%,transparent 72%);opacity:0}
 #w4flash.go{animation:w4fl .55s ease-out}
 @keyframes w4fl{0%{opacity:0}20%{opacity:.9}100%{opacity:0}}
