@@ -147,7 +147,7 @@ function renderInicio(){
   const favs=items.filter(i=>i.fav&&i.estado==='ok').sort((a,b)=>String(b.fecha||b.creado).localeCompare(String(a.fecha||a.creado))).slice(0,5);
   $('#dFavW').hidden=!favs.length;$('#dFav').innerHTML=favs.map(i=>{const f=i.fotos[0],st=i.notas||i.observaciones||'';return`<button class="memc" data-id="${esc(i.id)}"><span class="mp">${f?`<img src="${url(f)}" alt="" loading="lazy">`:ICO}</span><span class="st" aria-label="Favorito">${I('star')}</span><span class="mt"><b>${esc(i.nombre)}</b><span class="ms">${i.p?flag(i.p.iso)+' ':''}${esc([place(i),i.fecha?fmtD(i.fecha):''].filter(Boolean).join(' · ')||'Origen sin indicar')}</span>${st?`<q>${esc(st)}</q>`:''}</span></button>`}).join('');
   $('#dTotL').textContent=s.n===1?'llavero':'llaveros';
-  setNum('#dTot',s.n);$('#dPai').textContent=s.np;$('#dCon').textContent=s.nc;
+  setNum('#dTot',s.n);$('#dPai').textContent=s.np;$('#dPai').nextElementSibling.textContent=s.np===1?'país':'países';$('#dCon').nextElementSibling.textContent=s.nc===1?'continente':'continentes';$('#dCon').textContent=s.nc;
   $('#dPct').textContent=pctTxt(s.pct);$('#dOf').textContent=`${s.np} de ${TOTAL} países`;$('#dBar').style.width=heroPct()+'%';
   $('#dRecW').hidden=!has;$('#dRec').innerHTML=s.byC.slice(0,10).map(cardH).join('');
   const top=s.rank[0];$('#dTwoH').hidden=!has;
@@ -476,7 +476,7 @@ function renderStats(){
   const ring=`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${rr}" fill="none" style="stroke:var(--surface2)" stroke-width="9"/><circle cx="42" cy="42" r="${rr}" fill="none" stroke="#FF7A59" stroke-width="9" stroke-linecap="round" stroke-dasharray="${RC.toFixed(1)}" stroke-dashoffset="${(RC*(1-phPct/100)).toFixed(1)}" transform="rotate(-90 42 42)"/></svg>`;
   
   el.innerHTML=`
-  <div class="shero"><div><div class="big">${S.n}</div><div class="bl">${S.n===1?'llavero':'llaveros'}</div></div><div class="g4"><div><b>${S.np}</b><span>países</span></div><div><b>${S.nc}<small style="font-size:15px;color:#BFCBB6"> / 5</small></b><span>continentes</span></div><div><b>${S.favs}</b><span>favoritos</span></div><div><b>${pctTxt(S.pct)}</b><span>del mundo</span></div></div></div>
+  <div class="shero"><div><div class="big">${S.n}</div><div class="bl">${S.n===1?'llavero':'llaveros'}</div></div><div class="g4"><div><b>${S.np}</b><span>${S.np===1?'país':'países'}</span></div><div><b>${S.nc}<small style="font-size:15px;color:#BFCBB6"> / 5</small></b><span>${S.nc===1?'continente':'continentes'}</span></div><div><b>${S.favs}</b><span>${S.favs===1?'favorito':'favoritos'}</span></div><div><b>${pctTxt(S.pct)}</b><span>del mundo</span></div></div></div>
   <div class="sec"><h2>Lo más destacado</h2></div>
   <div class="sgrid">
    <div class="scard y"><div class="flg">${top.f||I('flag')}</div><div class="kv" style="font-size:20px">${esc(top.n)}</div><div class="kl">País con más llaveros · ${top.v}</div></div>
@@ -614,8 +614,8 @@ function endKc(){const el=$('#kc');if(el.hidden||el.classList.contains('out'))re
 $('#kc').addEventListener('click',endKc);
 function closeCel(){const el=$('#cel');el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},300)}
 $('#celX').addEventListener('click',closeCel);$('#celGo').addEventListener('click',()=>{closeCel();show('logros')});$('#cel').addEventListener('click',e=>{if(e.target.id==='cel')closeCel()});
-let prevDone=null;
-function checkNewAch(){if(!S||!loaded)return;const d=new Set(achs().filter(a=>a.done).map(a=>a.id));if(prevDone){const nw=[...d].filter(x=>!prevDone.has(x));if(nw.length){const a=achs().find(x=>x.id===nw[nw.length-1]);setTimeout(()=>celebrate(a),700)}}prevDone=d}
+let prevDone=null,quietAch=0;
+function checkNewAch(){if(!S||!loaded)return;const d=new Set(achs().filter(a=>a.done).map(a=>a.id));if(Date.now()<quietAch){prevDone=d;return}if(prevDone){const nw=[...d].filter(x=>!prevDone.has(x));if(nw.length){const a=achs().find(x=>x.id===nw[nw.length-1]);setTimeout(()=>celebrate(a),700)}}prevDone=d}
 
 /* ---------- Más y Configuración ---------- */
 function daysSince(iso){return iso?Math.floor((Date.now()-new Date(iso).getTime())/864e5):null}
@@ -715,7 +715,7 @@ function showPlan(P){
   $('#iGo').onclick=()=>runImport(P,!!($('#iOver')&&$('#iOver').checked),!!($('#iDup')&&$('#iDup').checked));
 }
 async function blobExists(id){try{const r=await fetch(url(id),{method:'HEAD'});return r.ok}catch(_){return false}}
-async function runImport(P,over,dup){
+async function runImport(P,over,dup){quietAch=Date.now()+600000;
   busy=true;const todo=P.valid.filter(v=>v.st==='nuevo'||(v.st==='existe'&&over)||(v.st==='duplicado'&&dup));
   let ok=0,upd=0,ph=0,miss=0;const errs=[];
   for(let k=0;k<todo.length;k++){const{r,it,st}=todo[k];iProg(`Importando ${k+1} de ${todo.length}: ${it.nombre}`,k/Math.max(1,todo.length));
@@ -728,7 +728,7 @@ async function runImport(P,over,dup){
   let nd=0;const hasProx=!!nextDest();
   for(const d of P.dests){if(dest.has(d.iso))continue;try{await dcol.doc(d.iso).set({iso:d.iso,nota:typeof d.nota==='string'?d.nota.slice(0,500):'',proximo:!!d.proximo&&!hasProx,creado:typeof d.creado==='string'?d.creado:new Date().toISOString()});nd++}catch(_){errs.push(`Destino ${BYISO[d.iso].n}: no se pudo guardar`)}}
   busy=false;
-  $('#iB').innerHTML=`<p style="margin:0 0 10px;font-weight:700">${errs.length?'Importación terminada con avisos':'Importación completada'}</p><div class="box" style="margin-bottom:12px">
+  quietAch=Date.now()+4000;checkNewAch();$('#iB').innerHTML=`<p style="margin:0 0 10px;font-weight:700">${errs.length?'Importación terminada con avisos':'Importación completada'}</p><div class="box" style="margin-bottom:12px">
     <div class="fr"><span>Añadidos</span><b>${ok}</b></div><div class="fr"><span>Actualizados</span><b>${upd}</b></div><div class="fr"><span>Omitidos</span><b>${P.valid.length-todo.length+P.errors.length}</b></div>
     <div class="fr"><span>Fotos subidas</span><b>${ph}</b></div>${miss?`<div class="fr"><span>Fotos que faltan</span><b style="color:var(--red)">${miss}</b></div>`:''}<div class="fr"><span>Destinos añadidos</span><b>${nd}</b></div></div>
    ${errs.length?`<ul class="ilist">${errs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div class="acts"><button class="btn p" data-close>Hecho</button></div>`;
@@ -828,7 +828,7 @@ function shelfH(list){const groups=new Map();
   for(const i of list){const k=i.p?i.p.iso:(i.pais?'~'+i.pais:'~');if(!groups.has(k))groups.set(k,{k,f:i.p?flag(i.p.iso):'',n:i.p?i.p.n||i.pais:(i.pais||'Sin país'),L:[]});groups.get(k).L.push(i)}
   const G=[...groups.values()].sort((a,b)=>b.L.length-a.L.length||a.n.localeCompare(b.n,'es'));
   return G.map(g=>`<section class="shelf"><h3>${g.f?`<span class="fl">${g.f}</span>`:''}<span>${esc(g.n)}</span><em>${g.L.length}</em></h3>
-    <div class="shrow">${g.L.map(i=>{const f=i.fotos[0],cut=f&&CUT.has(f);return`<button class="hang${cut?' cut':''}${i.estado!=='ok'?' '+i.estado:''}" data-id="${esc(i.id)}" aria-label="${esc(i.nombre)}"><i class="hook"></i><span class="obj">${f?`<img src="${url(f)}" alt="" loading="lazy" decoding="async">`:`<b>${esc((i.nombre||'?').slice(0,1))}</b>`}</span><span class="nm">${esc(i.nombre)}</span></button>`}).join('')}</div><div class="plank"></div></section>`).join('')}
+    <div class="rail" aria-hidden="true"></div><div class="shrow">${g.L.map(i=>{const f=i.fotos[0],cut=f&&CUT.has(f);return`<button class="hang${cut?' cut':''}${i.estado!=='ok'?' '+i.estado:''}" data-id="${esc(i.id)}" aria-label="${esc(i.nombre)}"><i class="hook"></i><span class="obj">${f?`<img src="${url(f)}" alt="" loading="lazy" decoding="async">`:`<b>${esc((i.nombre||'?').slice(0,1))}</b>`}</span><span class="nm">${esc(i.nombre)}</span></button>`}).join('')}</div></section>`).join('')}
 
 /* ---------- 5. Transición: la foto crece desde la tarjeta hasta la ficha ---------- */
 const canVT=()=>!!document.startViewTransition&&!reduce();
@@ -880,10 +880,10 @@ KHX.init();window.KHX=KHX;
 const MV=(()=>{
   const PICK='.brand,.lt,.hero,.bkr,.sec,.strip>.card,.mem>.memc,.duo>*,.grid>.card,.cat>.row-c,.shelf,.box,.wishc,.dhero,.hempty,.empty,.mapc,.leg,.segw,.sgrid>*,.scard,.shero,.mile,.ach-h,.bgrid>*,.bdg,.dest,.wl,.tiles>*';
   const EASE='cubic-bezier(.2,.8,.2,1)';let io=null,seen=new WeakSet(),batch=[],bt=0;
-  const off=()=>reduce()||!Element.prototype.animate;
+  const off=()=>reduce()||!Element.prototype.animate||!(window.CSS&&CSS.supports&&CSS.supports('translate','0 1px'));
   function pick(sec){const all=[...sec.querySelectorAll(PICK)].filter(e=>e.offsetParent!==null);const set=new Set(all);
     return all.filter(e=>{for(let p=e.parentElement;p&&p!==sec;p=p.parentElement)if(set.has(p))return false;return true})}
-  function play(list){list.slice(0,14).forEach((e,i)=>{seen.add(e);e.animate([{opacity:0,transform:'translateY(18px) scale(.985)'},{opacity:1,transform:'none'}],{duration:520,delay:i*45,easing:EASE,fill:'backwards'})});list.slice(14).forEach(e=>seen.add(e))}
+  function play(list){list.slice(0,14).forEach((e,i)=>{seen.add(e);e.animate([{opacity:0,translate:'0 18px',scale:'.985'},{opacity:1,translate:'0 0',scale:'1'}],{duration:520,delay:i*45,easing:EASE,fill:'backwards'})});list.slice(14).forEach(e=>seen.add(e))}
   function flush(){bt=0;const l=batch.sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top||a.getBoundingClientRect().left-b.getBoundingClientRect().left);batch=[];play(l)}
   function enter(v){if(off())return;const sec=$('#v-'+v);if(!sec)return;if(io)io.disconnect();seen=new WeakSet();
     const L=pick(sec),H=innerHeight;const vis=L.filter(e=>e.getBoundingClientRect().top<H);play(vis);
@@ -892,12 +892,12 @@ const MV=(()=>{
   /* las cifras grandes cuentan desde cero */
   function count(sec){if(off())return;sec.querySelectorAll('.hero .big,.shero .big,.ach-h .big').forEach(el=>{const t=el.firstChild;if(!t||t.nodeType!==3)return;const raw=t.nodeValue.trim(),n=parseInt(raw,10);if(!(n>1)||String(n)!==raw)return;
       const T=Math.min(1100,500+n*8),t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/T),e=1-Math.pow(1-k,3);t.nodeValue=String(Math.round(n*e));if(k<1)requestAnimationFrame(step);else t.nodeValue=raw};t.nodeValue='0';requestAnimationFrame(step)});
-    sec.querySelectorAll('.hero .bar i,.ach-h .bar i,.mile .pb i,.hb .bar i').forEach((b,i)=>b.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:900,delay:250+i*60,easing:EASE,fill:'backwards',composite:'add'}))}
+    sec.querySelectorAll('.hero .bar i,.ach-h .bar i,.mile .pb i,.hb .bar i').forEach((b,i)=>{b.style.transformOrigin='0 50%';b.animate([{scale:'0 1'},{scale:'1 1'}],{duration:900,delay:250+i*60,easing:EASE,fill:'backwards'})})}
   /* la pestaña elegida da un pequeño salto */
   function tab(){if(off())return;const t=$$('.tab[aria-selected="true"]').find(x=>x.offsetParent!==null);const s=t&&t.querySelector('svg');if(s)s.animate([{transform:'scale(1)'},{transform:'scale(.82) translateY(1px)'},{transform:'scale(1.14) translateY(-2px)'},{transform:'scale(1)'}],{duration:460,easing:'ease-out'})}
   /* la lista recién filtrada vuelve a entrar con suavidad */
   function list(root){if(off()||!root)return;const L=[...root.children].filter(e=>e.offsetParent!==null&&e.getBoundingClientRect().top<innerHeight+40).slice(0,12);
-    L.forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:340,delay:i*28,easing:EASE,fill:'backwards'}))}
+    L.forEach((e,i)=>e.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:340,delay:i*28,easing:EASE,fill:'backwards'}))}
   function pop(el){if(off()||!el)return;el.animate([{transform:'scale(1)'},{transform:'scale(1.35) rotate(-12deg)'},{transform:'scale(.92)'},{transform:'scale(1)'}],{duration:520,easing:'ease-out'})}
   return{enter,tab,list,pop};
 })();
