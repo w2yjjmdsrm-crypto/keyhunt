@@ -307,8 +307,17 @@ function drawCabinet(ox,V,Pm,e,t){const u=P.mesh.u,o=(x,y,z)=>M.T(ox+x,CY+y,z);
   bx(0,0,-OD/2+.02,OW-.02,OH-.02,.04,[1,.995,.985]);
   bx(-OW/2+FT/2,0,0,FT,OH,OD,WHITE);bx(OW/2-FT/2,0,0,FT,OH,OD,WHITE);bx(0,OH/2-FT/2,0,OW,FT,OD,WHITE);bx(0,-OH/2+FT/2,0,OW,FT,OD,WHITE);
   bx(-OW/2+FT+.005,0,0,.01,OH-FT*2,OD-.06,WHITE2,1);bx(OW/2-FT-.005,0,0,.01,OH-FT*2,OD-.06,WHITE2,1);
+  // ganchos adhesivos: sombra en el fondo, placa y gancho curvado (se ven aunque no haya llavero)
+  const zb=-OD/2+.041;
+  gl.useProgram(P.rshad.p);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1f(P.rshad.u.uA,.22);gl.bindVertexArray(G.charm.vao);
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=(c-(COLS-1)/2)*SX,y=OH/2-FT-.3-r*SY;gl.uniformMatrix4fv(P.rshad.u.uM,false,M.chain(o(x+.012,y+.01,zb+.001),M.S3(.27,.36,1)));gl.drawElements(gl.TRIANGLES,G.charm.n,gl.UNSIGNED_SHORT,0)}
+  gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(P.mesh.p);
+  const HK=[.95,.945,.935],HK2=[.9,.895,.885];
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=(c-(COLS-1)/2)*SX,y=OH/2-FT-.3-r*SY;
-    drawMesh(G.box,M.chain(o(x,y+.05,-OD/2+.055),M.S3(.15,.2,.03)),{col:[.99,.985,.975]});drawMesh(G.box,M.chain(o(x,y-.01,-OD/2+.085),M.S3(.05,.05,.07)),{col:[.99,.985,.975]})}}
+    drawMesh(G.box,M.chain(o(x,y+.06,zb+.02),M.S3(.17,.24,.035)),{col:HK});
+    drawMesh(G.box,M.chain(o(x,y+.135,zb+.04),M.S3(.13,.05,.012)),{col:HK2});
+    drawMesh(G.box,M.chain(o(x,y-.005,zb+.075),M.S3(.05,.04,.085)),{col:HK});
+    drawMesh(G.box,M.chain(o(x,y+.02,zb+.118),M.S3(.05,.085,.03)),{col:HK})}}
 function drawCharm(t,V,Pm,e){const m=charmModel(t),sel=t===tags[hover]?.5:0;
   drawMesh(G.ringS,M.chain(m,M.T(0,-.12,0),M.RX(Math.PI/2)),{col:CHROME,metal:1});
   drawMesh(G.linkS,M.chain(m,M.T(0,-.25,0),M.RY(Math.PI/2),M.RX(Math.PI/2)),{col:CHROME,metal:1});drawMesh(G.linkS,M.chain(m,M.T(0,-.3,0),M.RX(Math.PI/2)),{col:CHROME,metal:1});
