@@ -356,7 +356,7 @@ button.li{transition:background .15s}button.li:active{background:var(--card2)}
 </style>
 <section id="v-inicio" data-t="Base">
   <div id="hub" tabindex="0" role="application" aria-roledescription="vitrinas 3D" aria-label="Tus vitrinas. Desliza o usa las flechas para pasar de vitrina; toca un llavero para verlo.">
-    <div class="hud-top"><div class="pplate" id="hPlate"><span class="lv" aria-label="Nivel"><small>NIV</small><b id="hLv">1</b></span><span class="pn"><b id="hOwn">La colección de Cherchi</b><span class="xp" aria-hidden="true"><i id="hXp"></i></span><small id="hXpT">0 XP</small></span></div>
+    <div class="hud-top"><div class="pplate" id="hPlate"><span class="pn"><b id="hOwn">La colección de Cherchi</b></span></div>
       <button class="hud-snd" id="hSnd" aria-pressed="false" aria-label="Sonidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
     <div class="hud-stats" id="hStats"></div>
     <button class="hud-zoom" id="hZoom" aria-pressed="false" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path class="zp" d="M11 8v6M8 11h6"/><path class="zm" d="M8 11h6"/></svg></button><button class="hud-arr l" data-spin="-1" aria-label="Vitrina anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="hud-arr r" data-spin="1" aria-label="Vitrina siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -730,7 +730,7 @@ button.li{transition:background .15s}button.li:active{background:var(--card2)}
 @keyframes kcb{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r)) scale(1)}}
 .srt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
-<div class="kc4" id="kc4" hidden role="status" aria-live="polite"><span class="k1">Colgado en tu expositor</span><b id="kc4N"></b><span class="k2">+100 XP</span></div>
+<div class="kc4" id="kc4" hidden role="status" aria-live="polite"><span class="k1">Colgado en tu expositor</span><b id="kc4N"></b><span class="k2" id="kc4P"></span></div>
 <div class="kc" id="kc" hidden role="status" aria-live="polite"><div class="kcw"><div class="kcsp" id="kcsp" aria-hidden="true"></div><img id="kcImg" alt="" width="421" height="414"></div><span class="srt">¡Llavero conseguido!</span></div>
 <div class="cel" id="cel" hidden role="dialog" aria-modal="true" aria-labelledby="celT"><div class="cc"><div class="conf" id="conf"></div><div id="celPin"></div><div class="lb" id="celL">¡Nuevo logro!</div><h2 id="celT"></h2><p id="celP"></p><div class="acts"><button class="btn" id="celX">Seguir</button><button class="btn p" id="celGo">Ver trofeos</button></div></div></div>
 

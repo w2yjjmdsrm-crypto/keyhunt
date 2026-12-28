@@ -359,18 +359,14 @@ function drawCharm(t,V,Pm,e){const m=charmModel(t),sel=t===tags[hover]?.5:0;
   gl.uniform1f(u.uCut,0)}
 const STEEL=[.93,.94,.96],RED=[.89,.35,.25],SKYB=[.663,.827,.902];
 let signT=null,signKey='';
-function signCanvas(){const own=(document.getElementById('hOwn')||{}).textContent||'Mis llaveros',lv=(document.getElementById('hLv')||{}).textContent||'1',xi=document.getElementById('hXp'),fr=xi?parseFloat(xi.style.width)||0:0;
-  const c=document.createElement('canvas');c.width=1024;c.height=360;const x=c.getContext('2d'),INK='#1D1D22',F='Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif';
-  x.fillStyle=INK;x.beginPath();x.roundRect(26,28,990,324,40);x.fill();
-  x.fillStyle='#A9D3E6';x.beginPath();x.roundRect(10,10,980,320,40);x.fill();x.lineWidth=14;x.strokeStyle=INK;x.stroke();
-  x.fillStyle=INK;x.textAlign='center';x.textBaseline='middle';x.font='700 34px Barlow,system-ui,sans-serif';x.fillText('S O U V E N I R S',500,62);
-  let fs=96;x.font='700 '+fs+'px '+F;while(x.measureText(own).width>900&&fs>50){fs-=4;x.font='700 '+fs+'px '+F}x.fillText(own,500,150);
-  x.fillStyle='#FFE9A8';x.beginPath();x.roundRect(220,218,560,78,39);x.fill();x.lineWidth=9;x.stroke();
-  x.fillStyle=INK;x.font='700 46px '+F;x.textAlign='left';x.fillText('Nivel '+lv,256,258);
-  x.fillStyle='#fff';x.beginPath();x.roundRect(470,240,276,36,18);x.fill();x.lineWidth=7;x.stroke();
-  x.save();x.beginPath();x.roundRect(474,244,268,28,14);x.clip();x.fillStyle='#E3593F';x.fillRect(474,244,268*Math.max(0,Math.min(1,fr/100)),28);x.restore();
+function signCanvas(){const own=(document.getElementById('hOwn')||{}).textContent||'Mis llaveros';
+  const c=document.createElement('canvas');c.width=1024;c.height=280;const x=c.getContext('2d'),INK='#1D1D22',F='Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif';
+  x.fillStyle=INK;x.beginPath();x.roundRect(26,28,990,244,40);x.fill();
+  x.fillStyle='#A9D3E6';x.beginPath();x.roundRect(10,10,980,240,40);x.fill();x.lineWidth=14;x.strokeStyle=INK;x.stroke();
+  x.fillStyle=INK;x.textAlign='center';x.textBaseline='middle';x.font='700 34px Barlow,system-ui,sans-serif';x.fillText('S O U V E N I R S',500,66);
+  let fs=100;x.font='700 '+fs+'px '+F;while(x.measureText(own).width>900&&fs>50){fs-=4;x.font='700 '+fs+'px '+F}x.fillText(own,500,160);
   return c}
-function sign(){const own=(document.getElementById('hOwn')||{}).textContent,lv=(document.getElementById('hLv')||{}).textContent,xi=document.getElementById('hXp'),k=own+'|'+lv+'|'+(xi&&xi.style.width)+'|'+(document.fonts&&document.fonts.status);
+function sign(){const own=(document.getElementById('hOwn')||{}).textContent,k=own+'|'+(document.fonts&&document.fonts.status);
   if(k!==signKey||!signT){signKey=k;if(signT)gl.deleteTexture(signT);signT=texFromCanvas(signCanvas())}return signT}
 const labT=new Map();function labelTex(code){code=(code||'··').toUpperCase().slice(0,3);if(labT.has(code))return labT.get(code);const c=document.createElement('canvas');c.width=192;c.height=96;const x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,192,96);x.fillStyle='#FFE9A8';x.fillRect(0,0,46,96);x.lineWidth=10;x.strokeStyle='#1D1D22';x.strokeRect(5,5,182,86);x.beginPath();x.moveTo(46,5);x.lineTo(46,91);x.stroke();
@@ -402,7 +398,7 @@ function drawTower(p,V,Pm,e,t){const u=P.mesh.u,ox=p*PITCH,base=M.chain(M.T(ox,0
   for(const tg of tags){if(tg.page!==p)continue;const fr=M.chain(base,M.RY(tg.f*Math.PI/2)),hm=M.chain(fr,M.T((tg.s?1:-1)*TUS,TY0-tg.r*TRS,TR),M.RX(-.06));
     const lm=M.chain(hm,M.T(0,-.005,TLP+.04),M.S3(.3,.15,1));hull(G.charm,lm,1.0,1.0,1);drawMesh(G.charm,lm,{t0:labelTex(String(tg.it.pais||tg.it.iso||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3))})}
   // cartel de la cabecera, siempre de cara, sobre el remate
-  const sm=M.chain(M.T(ox,top+1.35,.02),M.S3(3.5,1.23,1));gl.uniform1f(u.uCut,1);drawMesh(G.charm,sm,{t0:sign()});gl.uniform1f(u.uCut,0)}
+  const sm=M.chain(M.T(ox,top+1.2,.02),M.S3(3.5,.957,1));gl.uniform1f(u.uCut,1);drawMesh(G.charm,sm,{t0:sign()});gl.uniform1f(u.uCut,0)}
 function drawCabinets(t,V,Pm,e){gl.useProgram(P.mesh.p);gl.uniform1f(P.mesh.u.uCut,0);gl.uniform1f(P.mesh.u.uDots,0);
   // suelo de baldosas de tienda
   gl.uniform1f(P.mesh.u.uDots,3);hull(G.box,M.T(pg*PITCH,-.1,-2),60,.2,16.1);drawMesh(G.box,M.chain(M.T(pg*PITCH,-.1,-2),M.S3(60,.2,16)),{col:[.965,.93,.86]});gl.uniform1f(P.mesh.u.uDots,0);
