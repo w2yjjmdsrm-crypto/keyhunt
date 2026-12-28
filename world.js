@@ -32,7 +32,7 @@ const ease=t=>1-Math.pow(1-clamp(t,0,1),3),easeIO=t=>{t=clamp(t,0,1);return t<.5
 const backOut=t=>{t=clamp(t,0,1);const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 
 /* ---------- paleta 4.0 ---------- */
-const RARC={'':[.96,.94,.9],comun:[.74,.84,.72],especial:[.72,.82,.9],raro:[.9,.8,.58],epico:[.92,.72,.64],legendario:[.85,.78,.9]};
+const RARC={'':[1,1,1],comun:[1,1,1],especial:[.66,.83,.9],raro:[.95,.87,.68],epico:[.89,.35,.25],legendario:[.61,.77,.63]};
 const RARN={'':'Pieza',comun:'Común',especial:'Especial',raro:'Raro',epico:'Épico',legendario:'Legendario'};
 
 /* ---------- shaders ---------- */
@@ -42,38 +42,29 @@ const FS_SKY=`#version 300 es
 precision highp float;in vec2 vU;out vec4 o;uniform float uT,uDim,uMood,uWall;uniform vec2 uRes;uniform vec2 uPar;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-void main(){vec2 uv=vU+uPar*.01;float asp=uRes.x/uRes.y;float y=uv.y;
- vec3 top=vec3(.975,.962,.94),hor=vec3(.93,.885,.82);top=mix(top,vec3(.95,.955,.96),uMood*.6);
- vec3 c=mix(hor,top,smoothstep(.1,.85,y));
- vec2 sp=vec2(.5,.62);float d=length((uv-sp)*vec2(asp,1.));c+=vec3(1.,.97,.9)*exp(-d*3.2)*.12;
- float cl=n(vec2(uv.x*asp*1.6+uT*.008,uv.y*3.2));c+=vec3(.02,.015,.01)*smoothstep(.45,.9,cl)*smoothstep(.3,.8,y);
- c+=(h(uv*uRes)-.5)*.012;
- vec3 wl=mix(vec3(.80,.755,.70),vec3(.875,.835,.785),smoothstep(0.,1.,y));wl+=vec3(.075,.06,.045)*exp(-pow(length((uv-vec2(.5,.66))*vec2(asp,1.)),2.)*3.);wl+=(h(floor(uv*uRes/2.))-.5)*.018;c=mix(c,wl,uWall);
- c*=1.-.06*pow(abs(vU.x-.5)*1.3,2.)*(1.-smoothstep(.75,1.,vU.y));c=mix(c,vec3(.976,.961,.941),smoothstep(.9,1.,vU.y));o=vec4(c*mix(1.,uDim,.5),1.);}`;
+void main(){vec2 uv=vU+uPar*.01;float y=uv.y;
+ vec3 c=mix(vec3(.80,.90,.945),vec3(.663,.827,.902),smoothstep(.15,.9,y));
+ c=mix(c,vec3(.984,.957,.894),uWall);o=vec4(c*mix(1.,uDim,.5),1.);}`;
 const VS_MESH=`#version 300 es
 in vec3 aP;in vec3 aN;in vec2 aU;in float aK;uniform mat4 uM,uV,uP;out vec3 vN,vW;out vec2 vU;out float vK;
 void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=mat3(uM)*aN;vU=aU;vK=aK;gl_Position=uP*uV*w;}`;
 const FS_MESH=`#version 300 es
 precision highp float;in vec3 vN,vW;in vec2 vU;in float vK;out vec4 o;
-uniform vec3 uCol,uCol2,uEye,uL,uSpot;uniform sampler2D uT0,uT1;uniform float uTex,uMetal,uEm,uDim,uStage,uT,uSel,uAlpha,uCut,uDots,uLed;uniform vec2 uLedY;
-void main(){vec3 N=normalize(vN),V=normalize(uEye-vW),L=normalize(uL);if(dot(N,V)<0.)N=-N;
+uniform vec3 uCol,uCol2,uEye,uL,uSpot;uniform sampler2D uT0,uT1;uniform float uTex,uMetal,uEm,uDim,uStage,uT,uSel,uAlpha,uCut,uDots,uLed,uInk;uniform vec2 uLedY;
+void main(){if(uInk>.5){if(uCut>.5&&texture(uT0,vU).a<.45)discard;o=vec4(vec3(.114,.114,.133),1.);return;}vec3 N=normalize(vN),V=normalize(uEye-vW),L=normalize(uL);if(dot(N,V)<0.)N=-N;
  float d=max(dot(N,L),0.);float rim=pow(1.-max(dot(N,V),0.),2.6);vec3 H=normalize(L+V);
  vec3 c;
- if(uStage>.5){float r=length(vW.xz);vec3 b=mix(vec3(.985,.975,.955),vec3(.93,.9,.85),smoothstep(.0,4.6,r));
-   float ring=smoothstep(.02,0.,abs(fract(r*1.1)-.5)-.47);b-=vec3(.03,.035,.04)*ring*(1.-smoothstep(1.,4.4,r));
-   float edge=smoothstep(.05,0.,abs(r-4.25));b=mix(b,vec3(.86,.74,.52),edge*.8);
-   float sp=exp(-pow(length(vW.xz-uSpot.xz),2.)*.8);b+=vec3(.05,.04,.02)*sp;
-   if(N.y<.5)b=vec3(.86,.82,.76)-vec3(.08)*smoothstep(0.,-.2,vW.y);
+ if(uStage>.5){float r=length(vW.xz);vec3 b=vec3(.984,.957,.894);
+   b=mix(b,vec3(.114,.114,.133),smoothstep(.035,.0,abs(r-4.24)));if(r>4.24)b=vec3(.95,.87,.68);
+   if(N.y<.5)b=vec3(.95,.87,.68)*(d>.3?1.:.9);
    c=b;}
- else if(vK<.5&&uTex>.5){vec4 tx=texture(uT0,vU);if(uCut>.5&&tx.a<.45)discard;vec3 t=tx.rgb;c=t*(.9+.14*d)+pow(max(dot(N,H),0.),60.)*.18+rim*vec3(1.)*.06;}
- else if(vK>.5&&vK<1.5&&uTex>.5){vec3 t=texture(uT1,vU).rgb;c=t*(.78+.25*d)+rim*.08;}
+ else if(vK<.5&&uTex>.5){vec4 tx=texture(uT0,vU);if(uCut>.5&&tx.a<.45)discard;vec3 t=tx.rgb;c=t*(.96+.06*d);}
+ else if(vK>.5&&vK<1.5&&uTex>.5){vec3 t=texture(uT1,vU).rgb;c=t*(d>.3?.97:.86);}
  else{vec3 b=vK>1.5?uCol2:uCol;
-   if(uMetal>.5){vec3 R=reflect(-V,N);float t=R.y*.5+.5;vec3 env=mix(vec3(.62,.56,.5),vec3(1.,.96,.88),smoothstep(.2,.75,t));env+=vec3(1.)*smoothstep(.9,.99,t)*.8;
-     c=b*env*1.02+pow(max(dot(N,H),0.),80.)*vec3(1.,.97,.9)*.9+rim*vec3(1.,.95,.88)*.15;}
-   else{float tn=.86+d*.16;c=b*tn+rim*vec3(1.,.98,.94)*.18+pow(max(dot(N,H),0.),40.)*.12;
-     if(uLed>.5){float k=clamp((vW.y-uLedY.x)/(uLedY.y-uLedY.x),0.,1.);c*=.9+.12*k;c+=vec3(1.,.86,.62)*pow(k,6.)*.16;c*=1.-.1*smoothstep(.75,1.,abs(fract((vW.x+50.)/1e9)))*0.;}
-     if(uDots>.5){float dz=min(abs(vW.z-.2),abs(vW.z+.2));float dy=abs(fract(vW.y/.17)-.5)*.17;c*=1.-.55*smoothstep(.024,.016,length(vec2(dz,dy)));}}}
- c+=uCol*uEm*.5;c+=vec3(1.,.95,.85)*uSel*rim*.35;o=vec4(c*uDim,uAlpha);}`;
+   if(uMetal>.5){vec3 R=reflect(-V,N);float t=R.y*.5+.5;c=b*(t>.62?1.04:(t>.3?.86:.7));}
+   else{c=b*(d>.3?1.:.88);
+     if(uDots>.5){float dz=min(abs(vW.z-.2),abs(vW.z+.2));float dy=abs(fract(vW.y/.17)-.5)*.17;c*=1.-.35*smoothstep(.024,.016,length(vec2(dz,dy)));}}}
+ c=mix(c,vec3(1.,.913,.659),uSel*.35);o=vec4(c*uDim,uAlpha);}`;
 const VS_PT=`#version 300 es
 in vec4 aP;in vec4 aC;uniform mat4 uV,uP;uniform float uPx;out vec4 vC;
 void main(){vec4 v=uV*vec4(aP.xyz,1.);gl_Position=uP*v;gl_PointSize=aP.w*uPx/max(.2,-v.z);vC=aC;}`;
@@ -91,7 +82,7 @@ void main(){float d=length(vU-.5)*2.;float g=smoothstep(1.,0.,d);g=g*g*uA;o=vec4
 const FS_GLASS=`#version 300 es
 precision mediump float;in vec3 vN,vW;in vec2 vU;in float vK;out vec4 o;uniform float uDim,uOff;
 void main(){float x=vU.x*1.4+vU.y*.55+uOff;float b1=smoothstep(.0,.06,fract(x)-.18)*smoothstep(.26,.2,fract(x));float b2=smoothstep(.0,.03,fract(x*1.7+.3)-.62)*smoothstep(.69,.66,fract(x*1.7+.3));
- float e=smoothstep(.985,1.,abs(vU.x*2.-1.))+smoothstep(.98,1.,abs(vU.y*2.-1.));float a=.015+b1*.11+b2*.06+e*.14;o=vec4(vec3(1.)*uDim,a);}`;
+ float e=smoothstep(.985,1.,abs(vU.x*2.-1.))+smoothstep(.98,1.,abs(vU.y*2.-1.));float a=.01+b1*.16+b2*.09+e*.05;o=vec4(vec3(1.)*uDim,a);}`;
 const FS_RSHAD=`#version 300 es
 precision mediump float;in vec3 vN,vW;in vec2 vU;in float vK;out vec4 o;uniform float uA;
 void main(){vec2 q=abs(vU-.5)*2.;float d=length(max(q-vec2(.84,.82),0.))/.16;o=vec4(0.,0.,0.,(1.-smoothstep(0.,1.,d))*uA);}`;
@@ -278,13 +269,19 @@ function uniformsCommon(pr,V,Pm,e){gl.uniformMatrix4fv(pr.u.uV,false,V);gl.unifo
 function drawMesh(g,m,o){const u=P.mesh.u;gl.uniformMatrix4fv(u.uM,false,m);gl.uniform3fv(u.uCol,o.col||[1,1,1]);gl.uniform3fv(u.uCol2,o.col2||o.col||[1,1,1]);gl.uniform1f(u.uTex,o.t0?1:0);gl.uniform1f(u.uMetal,o.metal?1:0);gl.uniform1f(u.uEm,o.em||0);gl.uniform1f(u.uStage,o.stage?1:0);gl.uniform1f(u.uSel,o.sel||0);gl.uniform1f(u.uAlpha,o.alpha==null?1:o.alpha);
   if(o.t0){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.t0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,o.t1||o.t0)}
   gl.bindVertexArray(g.vao);gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_SHORT,0)}
-const GOLD=[.9,.76,.52],CHROME=[.92,.91,.9];
+const GOLD=[.97,.83,.45],CHROME=[.9,.92,.94];
+
+function inkOn(){gl.uniform1f(P.mesh.u.uInk,1);gl.enable(gl.CULL_FACE);gl.cullFace(HULLF())}
+function inkOff(){gl.uniform1f(P.mesh.u.uInk,0);gl.disable(gl.CULL_FACE)}
+function HULLF(){return window.__khHull==='back'?gl.BACK:gl.FRONT}
+function hull(g,m,sx,sy,sz){if(window.__khNoHull)return;inkOn();drawMesh(g,M.chain(m,M.S3(sx,sy,sz)),{});inkOff()}
 function charmModel(t){const p=slotPos(t),b=born(t);let dy=0,sw=t.psi;if(b<1){dy=(1-backOut(b))*2.4;sw+=(1-b)*.6}
   return M.chain(M.T(p[0],p[1]-.03+dy,p[2]+.05),M.RZ(sw))}
 function drawTagAt(base,t,o){const col=RARC[t.it.rareza||''];
   drawMesh(G.link,M.chain(base,M.T(0,-.05,0),M.RY(Math.PI/2),M.RX(Math.PI/2)),{col:GOLD,metal:1});
   drawMesh(G.link,M.chain(base,M.T(0,-.17,0),M.RX(Math.PI/2)),{col:GOLD,metal:1});
   drawMesh(G.hoop,M.chain(base,M.T(0,-.29,0),M.RY(Math.PI/2),M.RX(Math.PI/2)),{col:CHROME,metal:1});
+  hull(G.slab,M.chain(base,M.T(0,-CHAIN-TAG_H/2,0)),1.045,1.035,1.9);
   drawMesh(G.slab,M.chain(base,M.T(0,-CHAIN-TAG_H/2,0)),{t0:t.t0,t1:t.t1,col:col,col2:col.map(v=>v*.9+.05),sel:o&&o.sel||0,em:t.it.rareza==='legendario'?.08:0})}
 function draw(t){gl.viewport(0,0,W,H);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
   gl.useProgram(P.sky.p);gl.uniform1f(P.sky.u.uT,t);gl.uniform1f(P.sky.u.uDim,dim);gl.uniform1f(P.sky.u.uMood,mood);gl.uniform1f(P.sky.u.uWall,mode==='hub'?1:0);gl.uniform2f(P.sky.u.uRes,W,H);gl.uniform2fv(P.sky.u.uPar,par);gl.bindVertexArray(G.full);gl.drawArrays(gl.TRIANGLES,0,3);
@@ -298,45 +295,34 @@ function draw(t){gl.viewport(0,0,W,H);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BL
   if(mode==='reward'&&rew)drawReward(t,V,Pm,c.e);
   if(mode==='trophy'&&show)drawShow(t,V,Pm,c.e);
   drawParticles(V,Pm,t)}
-function born(tg){if(!tg.born)return 1;const b=(performance.now()-tg.born)/(tg.fx?1000:700);if(b>=1){tg.born=0;if(tg.fx){tg.fx=0;tg.psiV+=2.4;const p=slotPos(tg);spawnBurst(p[0],p[1]-.4,p[2]+.3,RM()?0:22,[[.9,.75,.45],[.85,.6,.5],[1,.95,.85]],1.4);Snd.pop()}return 1}return RM()?1:Math.max(0,b)}
-const WHITE=[1,.995,.985],WHITE2=[.96,.95,.93];
+function born(tg){if(!tg.born)return 1;const b=(performance.now()-tg.born)/(tg.fx?1000:700);if(b>=1){tg.born=0;if(tg.fx){tg.fx=0;tg.psiV+=2.4;const p=slotPos(tg);spawnBurst(p[0],p[1]-.4,p[2]+.3,RM()?0:22,[[.89,.35,.25],[1,.913,.659],[.663,.827,.902]],1.4);Snd.pop()}return 1}return RM()?1:Math.max(0,b)}
+const WHITE=[1,1,1],WHITE2=[.97,.975,.98];
 function plaqueCanvas(n){const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');
-  const g=x.createLinearGradient(0,0,0,96);g.addColorStop(0,'#E9D3A2');g.addColorStop(.5,'#CFAF6E');g.addColorStop(1,'#B8955A');x.fillStyle=g;x.fillRect(0,0,512,96);
-  x.strokeStyle='rgba(255,245,220,.7)';x.lineWidth=3;x.strokeRect(6,6,500,84);x.fillStyle='rgba(70,52,25,.85)';x.textAlign='center';x.textBaseline='middle';
-  x.font='800 34px "Plus Jakarta Sans",system-ui,sans-serif';x.fillText('KEYHUNT · VITRINA '+n,256,50);return c}
-const plaques=new Map();function plaque(p){if(!plaques.has(p))plaques.set(p,texFromCanvas(plaqueCanvas(p+1)));return plaques.get(p)}
+  x.fillStyle='#FFE9A8';x.fillRect(0,0,512,96);x.fillStyle='#1D1D22';x.textAlign='center';x.textBaseline='middle';
+  x.font='700 44px Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif';x.fillText('Vitrina '+n,256,51);return c}
+const plaques=new Map();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{plaques.clear()});function plaque(p){if(!plaques.has(p))plaques.set(p,texFromCanvas(plaqueCanvas(p+1)));return plaques.get(p)}
 function drawCabinet(ox,V,Pm,e,t){const u=P.mesh.u,o=(x,y,z)=>M.T(ox+x,CY+y,z);
-  gl.useProgram(P.rshad.p);uniformsCommon(P.rshad,V,Pm,e);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.bindVertexArray(G.charm.vao);
-  gl.uniform1f(P.rshad.u.uA,.28);gl.uniformMatrix4fv(P.rshad.u.uM,false,M.chain(o(.1,-.32,-OD/2-.05),M.S3(OW+1.3,OH+1.2,1)));gl.drawElements(gl.TRIANGLES,G.charm.n,gl.UNSIGNED_SHORT,0);
-  gl.uniform1f(P.rshad.u.uA,.22);gl.uniformMatrix4fv(P.rshad.u.uM,false,M.chain(o(.04,-.08,-OD/2-.045),M.S3(OW+.35,OH+.35,1)));gl.drawElements(gl.TRIANGLES,G.charm.n,gl.UNSIGNED_SHORT,0);
-  gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(P.mesh.p);
-  const bx=(x,y,z,w,h,d,col,dots)=>{gl.uniform1f(u.uDots,dots?1:0);drawMesh(G.box,M.chain(o(x,y,z),M.S3(w,h,d)),{col});gl.uniform1f(u.uDots,0)};
-  gl.uniform1f(u.uLed,1);gl.uniform2f(u.uLedY,CY-OH/2+FT,CY+OH/2-FT);bx(0,0,-OD/2+.02,OW-.02,OH-.02,.04,[1,.995,.985]);gl.uniform1f(u.uLed,0);
-  bx(-OW/2+FT/2,0,0,FT,OH,OD,WHITE);bx(OW/2-FT/2,0,0,FT,OH,OD,WHITE);bx(0,OH/2-FT/2,0,OW,FT,OD,WHITE);bx(0,-OH/2+FT/2,0,OW,FT,OD,WHITE);
-  // relieve del marco frontal y sombra interior bajo el travesaño superior
-  const fz=OD/2+.012,lip=.045;bx(0,OH/2-FT+lip/2,fz,OW-FT*2+lip*2,lip,.03,[.92,.91,.89]);bx(0,-OH/2+FT-lip/2,fz,OW-FT*2+lip*2,lip,.03,[.97,.96,.95]);bx(-OW/2+FT-lip/2,0,fz,lip,OH-FT*2,.03,[.95,.94,.92]);bx(OW/2-FT+lip/2,0,fz,lip,OH-FT*2,.03,[.95,.94,.92]);
-  bx(-OW/2+FT+.005,0,0,.01,OH-FT*2,OD-.06,WHITE2,1);bx(OW/2-FT-.005,0,0,.01,OH-FT*2,OD-.06,WHITE2,1);
-  // tira de luz cálida bajo el techo de la vitrina
-  drawMesh(G.box,M.chain(o(0,OH/2-FT-.025,OD/2-.2),M.S3(OW-FT*2-.1,.03,.05)),{col:[1,.93,.78],em:.9});
-  // placa grabada
-  const pl=plaque(Math.round(ox/PITCH));drawMesh(G.tagS,M.chain(o(0,-OH/2+FT/2,OD/2+.04),M.S3(3.4/CW,.2/CH,1)),{t0:pl,t1:pl,col:[.85,.7,.45],col2:[.75,.6,.38]});
-  // ganchos adhesivos: sombra en el fondo, placa y gancho curvado (se ven aunque no haya llavero)
-  const zb=-OD/2+.041;
-  gl.useProgram(P.rshad.p);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1f(P.rshad.u.uA,.22);gl.bindVertexArray(G.charm.vao);
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=(c-(COLS-1)/2)*SX,y=OH/2-FT-.36-r*SY;gl.uniformMatrix4fv(P.rshad.u.uM,false,M.chain(o(x+.012,y+.01,zb+.001),M.S3(.27,.36,1)));gl.drawElements(gl.TRIANGLES,G.charm.n,gl.UNSIGNED_SHORT,0)}
-  gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(P.mesh.p);
-  const HK=[.95,.945,.935],HK2=[.9,.895,.885];
+  gl.useProgram(P.mesh.p);gl.uniform1f(u.uInk,0);gl.uniform1f(u.uLed,0);
+  const K=.055,bx=(x,y,z,w,h,d,col,dots,k)=>{const m=o(x,y,z);if(k!==0)hull(G.box,m,w+(k||K),h+(k||K),d+(k||K));gl.uniform1f(u.uDots,dots?1:0);drawMesh(G.box,M.chain(m,M.S3(w,h,d)),{col});gl.uniform1f(u.uDots,0)};
+  // fondo azul pálido, marco blanco y zócalo de arena
+  bx(0,0,-OD/2+.02,OW-.02,OH-.02,.04,[.918,.953,.965],0,0);
+  bx(-OW/2+FT/2,0,0,FT,OH,OD,WHITE,0,.13);bx(OW/2-FT/2,0,0,FT,OH,OD,WHITE,0,.13);bx(0,OH/2-FT/2,0,OW,FT,OD,WHITE,0,.13);bx(0,-OH/2+FT/2,0,OW,FT,OD,[.95,.87,.68],0,.13);
+  bx(-OW/2+FT+.005,0,0,.01,OH-FT*2,OD-.06,WHITE2,1,0);bx(OW/2-FT-.005,0,0,.01,OH-FT*2,OD-.06,WHITE2,1,0);
+  // cartucho amarillo con el número de vitrina
+  const pl=plaque(Math.round(ox/PITCH));hull(G.tagS,o(0,-OH/2+FT/2,OD/2+.04),3.4/CW*1.03,.2/CH*1.25,1.6);drawMesh(G.tagS,M.chain(o(0,-OH/2+FT/2,OD/2+.04),M.S3(3.4/CW,.2/CH,1)),{t0:pl,t1:pl,col:[1,.913,.659],col2:[1,.913,.659]});
+  // ganchos blancos con contorno fino (se ven aunque no haya llavero)
+  const zb=-OD/2+.041,HK=[1,1,1];
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=(c-(COLS-1)/2)*SX,y=OH/2-FT-.36-r*SY;
-    drawMesh(G.box,M.chain(o(x,y+.06,zb+.02),M.S3(.17,.24,.035)),{col:HK});
-    drawMesh(G.box,M.chain(o(x,y+.135,zb+.04),M.S3(.13,.05,.012)),{col:HK2});
-    drawMesh(G.box,M.chain(o(x,y-.005,zb+.075),M.S3(.05,.04,.085)),{col:HK});
-    drawMesh(G.box,M.chain(o(x,y+.02,zb+.118),M.S3(.05,.085,.03)),{col:HK})}}
+    bx(x,y+.06,zb+.02,.17,.24,.035,HK,0,.03);
+    bx(x,y-.005,zb+.075,.05,.04,.085,HK,0,.026);
+    bx(x,y+.02,zb+.118,.05,.085,.03,HK,0,.026)}}
+const INKO=[[.024,0],[-.024,0],[0,.024],[0,-.024],[.017,.017],[-.017,.017],[.017,-.017],[-.017,-.017]];
 function drawCharm(t,V,Pm,e){const m=charmModel(t),sel=t===tags[hover]?.5:0;
   drawMesh(G.ringS,M.chain(m,M.T(0,-.12,0),M.RX(Math.PI/2)),{col:CHROME,metal:1});
   drawMesh(G.linkS,M.chain(m,M.T(0,-.25,0),M.RY(Math.PI/2),M.RX(Math.PI/2)),{col:CHROME,metal:1});drawMesh(G.linkS,M.chain(m,M.T(0,-.3,0),M.RX(Math.PI/2)),{col:CHROME,metal:1});
   charmTex(t);if(!t.s0)return;const u=P.mesh.u,top=-.33;
-  if(t.cut){gl.uniform1f(u.uCut,1);const cm=M.chain(m,M.T(0,top-CH/2,0),M.S3(CW*1.15,CH*1.15,1));gl.uniform1f(u.uDim,dim*.55);drawMesh(G.charm,M.mul(M.T(0,0,-.018),cm),{t0:t.s0,sel:0});gl.uniform1f(u.uDim,dim);drawMesh(G.charm,cm,{t0:t.s0,sel});gl.uniform1f(u.uCut,0)}
-  else{const col=RARC[t.it.rareza||''];drawMesh(G.tagS,M.chain(m,M.T(0,top-CH/2,0)),{t0:t.s0,t1:t.s0,col,col2:col.map(v=>v*.92),sel})}}
+  if(t.cut){gl.uniform1f(u.uCut,1);const cm=M.chain(m,M.T(0,top-CH/2,0),M.S3(CW*1.15,CH*1.15,1));gl.uniform1f(u.uInk,1);for(const[dx,dy]of INKO)drawMesh(G.charm,M.mul(M.T(dx,dy,-.012),cm),{t0:t.s0,sel:0});gl.uniform1f(u.uInk,0);drawMesh(G.charm,cm,{t0:t.s0,sel});gl.uniform1f(u.uCut,0)}
+  else{const col=RARC[t.it.rareza||''];hull(G.tagS,M.chain(m,M.T(0,top-CH/2,0)),1.07,1.06,1.8);drawMesh(G.tagS,M.chain(m,M.T(0,top-CH/2,0)),{t0:t.s0,t1:t.s0,col,col2:col.map(v=>v*.92),sel})}}
 function drawCabinets(t,V,Pm,e){gl.useProgram(P.mesh.p);gl.uniform1f(P.mesh.u.uCut,0);gl.uniform1f(P.mesh.u.uDots,0);
   const a=Math.floor(pg-.6),b=Math.ceil(pg+.6);for(let p=Math.max(0,a);p<=Math.min(pages-1,b);p++)drawCabinet(p*PITCH,V,Pm,e,t);
   gl.useProgram(P.mesh.p);for(const tg of visTags()){if(born(tg)<=0)continue;drawCharm(tg,V,Pm,e)}
@@ -347,12 +333,12 @@ function drawCabinets(t,V,Pm,e){gl.useProgram(P.mesh.p);gl.uniform1f(P.mesh.u.uC
   gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(P.mesh.p)}
 function drawInspect(t,V,Pm,e){const a=ease(insp.anim),spin=RM()?0:(1-a)*Math.PI*4;
   gl.uniform3fv(P.mesh.u.uSpot,[0,0,0]);gl.useProgram(P.mesh.p);
-  drawMesh(G.ped,M.T(0,-.05,0),{col:[.95,.93,.89]});drawMesh(G.pedTop,M.T(0,.48,0),{col:[.98,.97,.95]});drawMesh(G.ring,M.chain(M.T(0,.56,0),M.S(1.02)),{col:GOLD,metal:1});
+  hull(G.ped,M.T(0,-.05,0),1.03,1.01,1.03);drawMesh(G.ped,M.T(0,-.05,0),{col:[1,1,1]});hull(G.pedTop,M.T(0,.48,0),1.03,1.3,1.03);drawMesh(G.pedTop,M.T(0,.48,0),{col:[1,.913,.659]});drawMesh(G.ring,M.chain(M.T(0,.56,0),M.S(1.02)),{col:GOLD,metal:1});
   const y=1.25+(RM()?0:Math.sin(t*1.6)*.035)+(1-a)*1.6,base=M.chain(M.T(0,y+CHAIN+TAG_H/2,0),M.RY(insp.yaw+spin),M.RZ(Math.sin(t*1.1)*.03*(RM()?0:1)));
   drawTagAt(base,insp.t,{sel:.15});
-  gl.useProgram(P.beam.p);uniformsCommon(P.beam,V,Pm,e);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.uniform3fv(P.beam.u.uCol,[1,.97,.9]);gl.uniform1f(P.beam.u.uA,.06*a);
+  gl.useProgram(P.beam.p);uniformsCommon(P.beam,V,Pm,e);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.uniform3fv(P.beam.u.uCol,[1,.97,.9]);gl.uniform1f(P.beam.u.uA,.03*a);
   gl.uniformMatrix4fv(P.beam.u.uM,false,M.T(0,4.2,0));gl.bindVertexArray(G.beam.vao);gl.drawElements(gl.TRIANGLES,G.beam.n,gl.UNSIGNED_SHORT,0);
-  gl.useProgram(P.glow.p);uniformsCommon(P.glow,V,Pm,e);gl.uniform3fv(P.glow.u.uCol,[1,.95,.85]);gl.uniform1f(P.glow.u.uA,.06*a);gl.uniformMatrix4fv(P.glow.u.uM,false,M.chain(M.T(0,.56,0),M.S(1.02)));gl.bindVertexArray(G.ringGlow.vao);gl.drawElements(gl.TRIANGLES,G.ringGlow.n,gl.UNSIGNED_SHORT,0);
+  gl.useProgram(P.glow.p);uniformsCommon(P.glow,V,Pm,e);gl.uniform3fv(P.glow.u.uCol,[1,.95,.85]);gl.uniform1f(P.glow.u.uA,0.);gl.uniformMatrix4fv(P.glow.u.uM,false,M.chain(M.T(0,.56,0),M.S(1.02)));gl.bindVertexArray(G.ringGlow.vao);gl.drawElements(gl.TRIANGLES,G.ringGlow.n,gl.UNSIGNED_SHORT,0);
 
   gl.depthMask(true);gl.disable(gl.BLEND)}
 let coinTex=null;
@@ -399,7 +385,7 @@ function bindHub(el){
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch=null;dragging=false;pd=null;pgT=clamp(Math.round(pg),0,pages-1);kick()});
   el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){parT=[0,0];if(hover>=0){hover=-1;emit('hover',null)}}});
   el.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();spin(e.key==='ArrowLeft'?-1:1)}})}
-function tapTag(k){const tg=tags[k];idle=0;tg.psiV+=3;Snd.pop();const p=slotPos(tg);spawnBurst(p[0],p[1]-.6,p[2]+.3,RM()?0:10,[[.9,.75,.45],[.8,.7,.6]],1);emit('open',tg.it)}
+function tapTag(k){const tg=tags[k];idle=0;tg.psiV+=3;Snd.pop();const p=slotPos(tg);spawnBurst(p[0],p[1]-.6,p[2]+.3,RM()?0:10,[[.89,.35,.25],[1,.913,.659]],1);emit('open',tg.it)}
 function spin(dir){if(zoomT>1.02)setZoom(1);pgT=clamp(Math.round(pgT)+dir,0,pages-1);idle=0;kick()}
 function hang(id){zoomT=1;panT=[0,0];pendingHang=id;const t=tags.find(x=>x.it.id===id);if(t){pendingHang=null;pgT=t.page;t.born=performance.now()+420;t.fx=1}kick()}
 
@@ -415,7 +401,7 @@ function setMode(m){mode=m;if(m==='inspect'&&insp){camE=[0,2.2,4.6];camT=[0,1.4,
 function bindInspect(el){let p0=null;
   el.addEventListener('pointerdown',e=>{if(!insp)return;p0={x:e.clientX,lx:e.clientX,lt:performance.now(),id:e.pointerId};insp.drag=true;try{el.setPointerCapture(e.pointerId)}catch(_){}});
   el.addEventListener('pointermove',e=>{if(!p0||!insp||e.pointerId!==p0.id)return;const now=performance.now(),d=(e.clientX-p0.lx)*.012;insp.yaw+=d;insp.yawV=lerp(insp.yawV,d/Math.max(.008,(now-p0.lt)/1000),.5);p0.lx=e.clientX;p0.lt=now;kick()});
-  const up=e=>{if(!p0)return;if(insp){insp.drag=false;if(Math.abs(e.clientX-p0.x)<6){insp.t.psiV=4;const sp=RM()?0:12;spawnBurst(0,1.6,0,sp,[[.9,.75,.45],[.8,.7,.6]],1.2);Snd.pop()}}p0=null;kick()};
+  const up=e=>{if(!p0)return;if(insp){insp.drag=false;if(Math.abs(e.clientX-p0.x)<6){insp.t.psiV=4;const sp=RM()?0:12;spawnBurst(0,1.6,0,sp,[[.89,.35,.25],[1,.913,.659]],1.2);Snd.pop()}}p0=null;kick()};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 function flash(){const f=document.getElementById('w4flash');if(!f||RM())return;f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
 
@@ -429,15 +415,15 @@ async function reward(a){if(!ok)return false;const svg=a&&a.svg?a.svg:null;const
 function drop(it){if(!ok||!it)return false;const t={it,phi:0,phiV:0,psi:0,psiV:0};tagTex(t);rew={kind:'new',t:0,dur:2.6,hold:false,t0:t};startReward();return true}
 let prevMode='hub';
 function startReward(){prevMode=mode==='reward'?prevMode:mode;mode='reward';moodT=.25;document.documentElement.classList.add('rew');Snd.fanfare();
-  if(!RM()){spawnBurst(0,1.4,0,46,[[.9,.75,.45],[.85,.6,.5],[.7,.8,.68]],2.4)}kick()}
+  if(!RM()){spawnBurst(0,1.4,0,46,[[.89,.35,.25],[1,.913,.659],[.663,.827,.902],[.61,.77,.63]],2.4)}kick()}
 function endReward(){if(!rew)return;rew=null;document.documentElement.classList.remove('rew');mode=prevMode==='reward'?'hub':prevMode;if(mode==='trophy'&&!show)mode='hub';moodT=mode==='inspect'?.6:0;emit('rewardEnd');kick()}
 
 /* ---------- sala de trofeos: la última medalla gira sobre su pedestal ---------- */
 let show=null;
 async function showcase(a){if(!ok)return false;const c=await coinCanvas(a&&a.svg,a&&a.t);if(show&&show.tex)gl.deleteTexture(show.tex);show={tex:texFromCanvas(c),yaw:0,yawV:0,t:0,key:a&&a.t};if(mode!=='reward'&&mode!=='inspect'){mode='trophy';camE=[0,2.4,6.5];camT=[0,1.4,0];fov=.6}kick();return true}
 function endShowcase(){if(mode==='trophy'){mode='hub';kick()}}
-function tapShow(){if(!show)return;show.yawV+=9;Snd.pop();if(!RM())spawnBurst(0,1.55,0,24,[[.9,.75,.45],[.85,.6,.5]],1.8);kick()}
-function drawShow(t,V,Pm,e){const k=show;gl.useProgram(P.mesh.p);drawMesh(G.ped,M.T(0,-.05,0),{col:[.95,.93,.89]});drawMesh(G.pedTop,M.T(0,.48,0),{col:[.98,.97,.95]});drawMesh(G.ring,M.chain(M.T(0,.56,0),M.S(1.02)),{col:GOLD,metal:1});
+function tapShow(){if(!show)return;show.yawV+=9;Snd.pop();if(!RM())spawnBurst(0,1.55,0,24,[[.89,.35,.25],[1,.913,.659]],1.8);kick()}
+function drawShow(t,V,Pm,e){const k=show;gl.useProgram(P.mesh.p);hull(G.ped,M.T(0,-.05,0),1.03,1.01,1.03);drawMesh(G.ped,M.T(0,-.05,0),{col:[1,1,1]});hull(G.pedTop,M.T(0,.48,0),1.03,1.3,1.03);drawMesh(G.pedTop,M.T(0,.48,0),{col:[1,.913,.659]});drawMesh(G.ring,M.chain(M.T(0,.56,0),M.S(1.02)),{col:GOLD,metal:1});
   if(k.tex)drawMesh(G.coin,M.chain(M.T(0,1.5+(RM()?0:Math.sin(t*1.8)*.05),0),M.RY(k.yaw),M.S(.85)),{t0:k.tex,t1:k.tex,col:GOLD,col2:GOLD,metal:1});
   gl.useProgram(P.beam.p);uniformsCommon(P.beam,V,Pm,e);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.uniform3fv(P.beam.u.uCol,[1,.97,.9]);gl.uniform1f(P.beam.u.uA,.06);gl.uniformMatrix4fv(P.beam.u.uM,false,M.T(0,4.4,0));gl.bindVertexArray(G.beam.vao);gl.drawElements(gl.TRIANGLES,G.beam.n,gl.UNSIGNED_SHORT,0);
   for(let j=0;j<8;j++){gl.uniform3fv(P.beam.u.uCol,[1,.93,.8]);gl.uniform1f(P.beam.u.uA,.025);gl.uniformMatrix4fv(P.beam.u.uM,false,M.chain(M.T(0,1.5,-.8),M.RZ(j/8*Math.PI*2+t*.12),M.S(1.2)));gl.drawElements(gl.TRIANGLES,G.beam.n,gl.UNSIGNED_SHORT,0)}
