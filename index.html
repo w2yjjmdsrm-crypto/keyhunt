@@ -730,7 +730,7 @@ button.li{transition:background .15s}button.li:active{background:var(--card2)}
 @keyframes kcb{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r)) scale(1)}}
 .srt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
-<div class="kc4" id="kc4" hidden role="status" aria-live="polite"><span class="k1">Colgado en tu vitrina</span><b id="kc4N"></b><span class="k2">+100 XP</span></div>
+<div class="kc4" id="kc4" hidden role="status" aria-live="polite"><span class="k1">Colgado en tu expositor</span><b id="kc4N"></b><span class="k2">+100 XP</span></div>
 <div class="kc" id="kc" hidden role="status" aria-live="polite"><div class="kcw"><div class="kcsp" id="kcsp" aria-hidden="true"></div><img id="kcImg" alt="" width="421" height="414"></div><span class="srt">¡Llavero conseguido!</span></div>
 <div class="cel" id="cel" hidden role="dialog" aria-modal="true" aria-labelledby="celT"><div class="cc"><div class="conf" id="conf"></div><div id="celPin"></div><div class="lb" id="celL">¡Nuevo logro!</div><h2 id="celT"></h2><p id="celP"></p><div class="acts"><button class="btn" id="celX">Seguir</button><button class="btn p" id="celGo">Ver trofeos</button></div></div></div>
 
@@ -1682,6 +1682,17 @@ html.cine #ovD .gal::before{color:var(--b3ink)!important;font-family:var(--disp)
 .hud-stats .hs4+.hs4{border-left:2px solid var(--b3ink)!important}
 .hud-stats .hs4 b{font-size:19px!important;line-height:1.1}.hud-stats .hs4 small{font-size:11px!important;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .hud-hint{top:calc(var(--top) + 136px)!important}
+/* Base · expositor giratorio: el cartel 3D del expositor hace de cabecera */
+html.has3d .pplate{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;padding:0!important;border:0!important;margin:0!important}
+html.has3d .hud-snd{position:absolute!important;right:0!important;top:-2px!important;width:44px!important;height:44px!important;border:2px solid var(--b3ink)!important;background:#fff!important;border-radius:50%!important}
+html.has3d .hud-stats{display:flex!important;justify-content:flex-start!important;gap:12px!important;top:calc(var(--top) + 12px)!important;right:calc(var(--pad) + 54px)!important;background:none!important;border:0!important;border-radius:0!important;overflow:visible!important;flex-wrap:nowrap}
+html.has3d .hud-stats .hs4{flex-direction:row!important;align-items:baseline!important;gap:3px!important;padding:0!important;border:0!important}
+html.has3d .hud-stats .hs4+.hs4{border-left:0!important}
+html.has3d .hud-stats .hs4 b{font-size:17px!important}html.has3d .hud-stats .hs4 small{font-size:12px!important}
+html.has3d .hud-hint{display:none!important}
+html.has3d .hud-front{bottom:8px!important;gap:3px!important}
+html.has3d .hud-front h2{font-size:20px!important}
+html.has3d .hud-front p{font-size:13px!important;max-width:230px;text-wrap:balance}
 /* movimiento suave por defecto */
 @media (prefers-reduced-motion:reduce){.tab-ind,.btn,.kc4{transition:none!important}.hud-front.flip h2,.hud-front.flip p,.hud-front.flip .rzc{animation:none}}
 </style>

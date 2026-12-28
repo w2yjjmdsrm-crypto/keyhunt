@@ -652,9 +652,9 @@ function renderHUD(){if(!S||!document.getElementById('hub'))return;const x=xpOf(
   const L=achs(),d=L.filter(a=>a.done).length;
   $('#hStats').innerHTML=[[S.n,S.n===1?'pieza':'piezas','k'],[S.np,S.np===1?'país':'países','p'],[S.nc,S.nc===1?'continente':'continentes','c'],[d,d===1?'trofeo':'trofeos','t']].map(([v,l,k])=>`<span class="hs4 ${k}"><b>${v}</b><small>${l}</small></span>`).join('')}
 function renderPage(pi){const n=$('#hfN');if(!n||!pi)return;const dots=pi.pages>1?Array.from({length:pi.pages},(_,k)=>`<i class="${k===pi.page?'on':''}"></i>`).join(''):'';
-  const r=$('#hfR');r.className='rzc dots';r.innerHTML=dots;r.setAttribute('aria-label',`Vitrina ${pi.page+1} de ${pi.pages}`);
-  if(!pi.total){n.textContent='Tu primera vitrina';$('#hfP').textContent='Pulsa + para colgar tu primer llavero'}
-  else{n.textContent=pi.pages>1?`Vitrina ${pi.page+1}`:'Mi vitrina';$('#hfP').textContent=pi.inPage>=pi.per?`Completa · ${pi.per} llaveros`:`${pi.inPage} de ${pi.per} ganchos ocupados`+(pi.pages>1?' · desliza':'')}
+  const r=$('#hfR');r.className='rzc dots';r.innerHTML=dots;r.setAttribute('aria-label',`Expositor ${pi.page+1} de ${pi.pages}`);
+  if(!pi.total){n.textContent='Tu expositor';$('#hfP').textContent='Pulsa + para colgar tu primer llavero'}
+  else{n.textContent=pi.pages>1?`Expositor ${pi.page+1}`:'Mi expositor';$('#hfP').textContent=(pi.inPage>=pi.per?`Completo · ${pi.per} llaveros`:`${pi.inPage} de ${pi.per} ganchos ocupados`)+' · arrastra para girar'}
   $('#hfGo').hidden=true;document.documentElement.classList.toggle('onepage',pi.pages<2);const f=$('#hFront');f.classList.remove('flip');void f.offsetWidth;f.classList.add('flip')}
 function renderHover(it){const p=$('#hfP');if(!p)return;if(it){p.textContent=it.nombre+(it.p?' · '+flag(it.p.iso)+' '+(it.p.n||it.pais):'');p.classList.add('hv')}else{p.classList.remove('hv');renderPage(W4.page)}}
 function trophyShow(){if(!window.W4||!W4.ok||!S)return;const L=achs().filter(a=>a.done);const a=L.length?L[L.length-1]:null;const el=$('#trophyCap');
