@@ -1,11 +1,11 @@
 /* KEYHUNT · service worker
    - Sirve las fotos guardadas en el dispositivo en «_blob/<id>».
    - Guarda la app para que abra al instante y funcione sin conexión. */
-const VERSION='keyhunt-202612041435';
+const VERSION='keyhunt-202612281524';
 const SHELL=['./','index.html','app.js','world.js','assets4/fondo-noche.webp','data.js','runtime-local.js','vendor/jszip.min.js','manifest.webmanifest',
   'ilustracion.webp','logo.webp','celebracion.gif','celebracion-fija.png','icon-180.png','icon-192.png','icon-512.png','favicon.png','favicon-32.png'];
 
-self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 
 function blobFromDB(id){return new Promise(res=>{const r=indexedDB.open('keyhunt',1);
@@ -23,7 +23,8 @@ self.addEventListener('fetch',e=>{
   if(req.method!=='GET')return;
   /* app y librerías (mapa, tipografías): primero lo guardado, y se actualiza en segundo plano */
   e.respondWith(caches.open(VERSION).then(async c=>{
-    const hit=await c.match(req,{ignoreSearch:u.origin===location.origin});
+    const own=u.origin===location.origin;const hit=await c.match(req,{ignoreSearch:own});
+    if(own){const fr=await Promise.race([fetch(req,{cache:'no-cache'}).then(r=>{if(r&&r.ok)c.put(req,r.clone());return r}).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),hit?2500:8000))]);if(fr&&fr.ok)return fr;if(hit)return hit}
     const net=fetch(req).then(r=>{if(r&&(r.ok||r.type==='opaque'))c.put(req,r.clone());return r}).catch(()=>null);
     if(hit){e.waitUntil(net);return hit}
     const r=await net;if(r)return r;

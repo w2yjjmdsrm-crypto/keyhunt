@@ -78,3 +78,6 @@ window.claude={use:async n=>{
   if(n==='user')return user;
   return null}};
 })();
+
+/* kh-sw-refresh: si llega una versión nueva de la app al abrirla, se recarga una vez para estrenarla (solo en los primeros segundos, para no interrumpir) */
+(function(){if(!('serviceWorker' in navigator))return;const had=!!navigator.serviceWorker.controller,t0=Date.now();let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done||Date.now()-t0>9000)return;done=true;location.reload()})})();
