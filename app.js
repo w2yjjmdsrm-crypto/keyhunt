@@ -651,9 +651,12 @@ function renderHUD(){if(!S||!document.getElementById('hub'))return;const x=xpOf(
   if(hudLv&&x.lv>hudLv&&typeof toast==='function')toast('¡Subes al nivel '+x.lv+'!');hudLv=x.lv;
   const L=achs(),d=L.filter(a=>a.done).length;
   $('#hStats').innerHTML=[[S.n,S.n===1?'pieza':'piezas','k'],[S.np,S.np===1?'país':'países','p'],[S.nc,S.nc===1?'continente':'continentes','c'],[d,d===1?'trofeo':'trofeos','t']].map(([v,l,k])=>`<span class="hs4 ${k}"><b>${v}</b><small>${l}</small></span>`).join('')}
-function renderFront(it){const n=$('#hfN');if(!n)return;if(!it){n.textContent=items.length?'El Gran Llavero':'Tu primera caza';$('#hfP').textContent=items.length?'Desliza para girar':'Pulsa + para colgar tu primer llavero';$('#hfR').textContent='';$('#hfR').className='rzc';$('#hfGo').hidden=true;return}
-  n.textContent=it.nombre;$('#hfP').textContent=(it.p?flag(it.p.iso)+' ':'')+(place(it)||'Origen sin indicar')+(it.fecha?' · '+fmtD(it.fecha):'');$('#hfR').textContent=it.rareza?RAR[it.rareza][0]:'Pieza';$('#hfR').className='rzc'+(it.rareza?' r'+RAR[it.rareza][1]:'');$('#hfGo').hidden=false;$('#hfGo').dataset.id=it.id;
-  const f=$('#hFront');f.classList.remove('flip');void f.offsetWidth;f.classList.add('flip')}
+function renderPage(pi){const n=$('#hfN');if(!n||!pi)return;const dots=pi.pages>1?Array.from({length:pi.pages},(_,k)=>`<i class="${k===pi.page?'on':''}"></i>`).join(''):'';
+  const r=$('#hfR');r.className='rzc dots';r.innerHTML=dots;r.setAttribute('aria-label',`Vitrina ${pi.page+1} de ${pi.pages}`);
+  if(!pi.total){n.textContent='Tu primera vitrina';$('#hfP').textContent='Pulsa + para colgar tu primer llavero'}
+  else{n.textContent=pi.pages>1?`Vitrina ${pi.page+1}`:'Mi vitrina';$('#hfP').textContent=pi.inPage>=pi.per?`Completa · ${pi.per} llaveros`:`${pi.inPage} de ${pi.per} ganchos ocupados`+(pi.pages>1?' · desliza':'')}
+  $('#hfGo').hidden=true;document.documentElement.classList.toggle('onepage',pi.pages<2);const f=$('#hFront');f.classList.remove('flip');void f.offsetWidth;f.classList.add('flip')}
+function renderHover(it){const p=$('#hfP');if(!p)return;if(it){p.textContent=it.nombre+(it.p?' · '+flag(it.p.iso)+' '+(it.p.n||it.pais):'');p.classList.add('hv')}else{p.classList.remove('hv');renderPage(W4.page)}}
 function trophyShow(){if(!window.W4||!W4.ok||!S)return;const L=achs().filter(a=>a.done);const a=L.length?L[L.length-1]:null;const el=$('#trophyCap');
   if(el)el.innerHTML=a?`<span class="rzc r3">Último trofeo</span><b>${esc(a.t)}</b><small>${esc(a.d)} · toca la medalla</small>`:`<span class="rzc">Sala de trofeos</span><b>Tu primera medalla te espera</b><small>Guarda tu primer llavero para estrenarla</small>`;
   W4.showcase(a?{svg:pinSvg(a),t:a.t}:{svg:pinSvg({...ACH[0],c:0,g:1,done:false}),t:'?'})}
@@ -670,7 +673,7 @@ function celebrate(a){if(kcBusy){achQ=a;return}const el=$('#cel');if(window.W4&&
 let kcBlob=null,kcBusy=false,kcT=null,achQ=null;
 async function kcPrep(){if(kcBlob)return;try{const r=await fetch('celebracion.gif');if(r.ok)kcBlob=await r.blob()}catch(_){}}
 function celebrateNew(nit){
-  const ni=nit||(justId&&byId.get(justId));if(window.W4&&W4.ok&&ni){kcBusy=true;clearTimeout(kcT);W4.drop(ni);const b=$('#kc4');if(b){$('#kc4N').textContent=ni.nombre;b.hidden=false;requestAnimationFrame(()=>b.classList.add('on'))}kcT=setTimeout(()=>{if(b){b.classList.remove('on');setTimeout(()=>{b.hidden=true},400)}kcBusy=false;if(achQ){const a=achQ;achQ=null;setTimeout(()=>celebrate(a),300)}},2700);return}
+  const ni=nit||(justId&&byId.get(justId));if(window.W4&&W4.ok&&ni){kcBusy=true;clearTimeout(kcT);if(cur!=='inicio'){show('inicio')}window.scrollTo(0,0);W4.hang(ni.id||justId);const b=$('#kc4');if(b){$('#kc4N').textContent=ni.nombre;b.hidden=false;requestAnimationFrame(()=>b.classList.add('on'))}kcT=setTimeout(()=>{if(b){b.classList.remove('on');setTimeout(()=>{b.hidden=true},400)}kcBusy=false;if(achQ){const a=achQ;achQ=null;setTimeout(()=>celebrate(a),300)}},2700);return}
   const el=$('#kc'),img=$('#kcImg'),rm=reduce();kcBusy=true;clearTimeout(kcT);
   if(img.dataset.u){URL.revokeObjectURL(img.dataset.u);img.dataset.u=''}
   if(rm)img.src='celebracion-fija.png';else if(kcBlob){const u=URL.createObjectURL(kcBlob);img.dataset.u=u;img.src=u}else img.src='celebracion.gif?v='+Date.now();
@@ -1043,7 +1046,7 @@ window.KH4API={items:()=>items,url,CUT,NO,no:id=>S&&S.no.get(id),flag,vitIds:()=
 (function(){const cv=document.getElementById('w4'),hub=document.getElementById('hub');if(!window.W4||!cv||!hub)return;
   const ok=W4.init(cv);if(!ok){document.documentElement.classList.add('no3d');return}
   W4.bindHub(hub);W4.bindInspect(document.getElementById('cineHit'));
-  W4.on('front',renderFront);{const th=document.getElementById('trophyHit');if(th)th.addEventListener('click',()=>W4.tapShow())}renderFront(W4.front);W4.on('open',it=>openDetail(it.id));W4.on('rewardEnd',()=>{const el=$('#cel');if(!el.hidden&&el.classList.contains('w4'))closeCel()});
+  W4.on('page',renderPage);W4.on('hover',renderHover);{const zb=$('#hZoom');if(zb){zb.addEventListener('click',()=>W4.setZoom(W4.zoom>1.02?1:2.4));W4.on('zoom',z=>{const on=z>1.02;zb.setAttribute('aria-pressed',String(on));zb.setAttribute('aria-label',on?'Alejar':'Acercar');zb.classList.toggle('on',on);hub.style.touchAction=on?'none':'pan-y';document.documentElement.classList.toggle('hubzoom',on)})}}{const th=document.getElementById('trophyHit');if(th)th.addEventListener('click',()=>W4.tapShow())}renderPage(W4.page);W4.on('open',it=>openDetail(it.id));W4.on('rewardEnd',()=>{const el=$('#cel');if(!el.hidden&&el.classList.contains('w4'))closeCel()});
   $$('[data-spin]').forEach(b=>b.addEventListener('click',()=>W4.spin(+b.dataset.spin)));$('#hfGo').addEventListener('click',()=>{const id=$('#hfGo').dataset.id;if(id)openDetail(id)});
   const sb=$('#hSnd');const sy=()=>{sb.setAttribute('aria-pressed',String(W4.Snd.on));sb.classList.toggle('on',W4.Snd.on)};sy();sb.addEventListener('click',()=>{W4.Snd.set(!W4.Snd.on);sy();toast(W4.Snd.on?'Sonidos activados':'Sonidos desactivados')});
   let hh=false;const hint=()=>{if(hh)return;hh=true;const h=$('#hHint');if(h)h.classList.add('gone')};hub.addEventListener('pointerdown',hint,{once:true});
