@@ -80,7 +80,7 @@ svg.f{width:24px;height:24px;flex:none;fill:currentColor;stroke:none}
 
 </head>
 <body>
-<canvas id="w4" aria-hidden="true"></canvas><div id="w4veil" aria-hidden="true"></div><div class="cine-hit" id="cineHit" aria-hidden="true"></div><div id="w4flash" aria-hidden="true"></div>
+<div id="bgfx" aria-hidden="true"><div class="bgdots"></div><div class="fx col"><i class="ft" style="--x:8%;--d:26s;--dl:-4s;--r:-8deg"><svg viewBox="0 0 48 62"><path d="M12 2H36L46 12V58Q46 60 44 60H4Q2 60 2 58V12Z" fill="#A9D3E6" stroke="#1D1D22" stroke-width="2.6" stroke-linejoin="round"/><rect x="10" y="20" width="28" height="31" rx="4" fill="#fff" stroke="#1D1D22" stroke-width="2.2"/><circle cx="24" cy="11" r="3.2" fill="#FBF4E4" stroke="#1D1D22" stroke-width="2"/></svg></i><i class="ft" style="--x:78%;--d:31s;--dl:-17s;--r:10deg"><svg viewBox="0 0 48 62"><path d="M12 2H36L46 12V58Q46 60 44 60H4Q2 60 2 58V12Z" fill="#F3DFAE" stroke="#1D1D22" stroke-width="2.6" stroke-linejoin="round"/><rect x="10" y="20" width="28" height="31" rx="4" fill="#fff" stroke="#1D1D22" stroke-width="2.2"/><circle cx="24" cy="11" r="3.2" fill="#FBF4E4" stroke="#1D1D22" stroke-width="2"/></svg></i><i class="ft" style="--x:46%;--d:36s;--dl:-26s;--r:-4deg"><svg viewBox="0 0 48 62"><path d="M12 2H36L46 12V58Q46 60 44 60H4Q2 60 2 58V12Z" fill="#9CC5A1" stroke="#1D1D22" stroke-width="2.6" stroke-linejoin="round"/><rect x="10" y="20" width="28" height="31" rx="4" fill="#fff" stroke="#1D1D22" stroke-width="2.2"/><circle cx="24" cy="11" r="3.2" fill="#FBF4E4" stroke="#1D1D22" stroke-width="2"/></svg></i><i class="ft" style="--x:90%;--d:29s;--dl:-9s;--r:6deg"><svg viewBox="0 0 48 62"><path d="M12 2H36L46 12V58Q46 60 44 60H4Q2 60 2 58V12Z" fill="#E3593F" stroke="#1D1D22" stroke-width="2.6" stroke-linejoin="round"/><rect x="10" y="20" width="28" height="31" rx="4" fill="#fff" stroke="#1D1D22" stroke-width="2.2"/><circle cx="24" cy="11" r="3.2" fill="#FBF4E4" stroke="#1D1D22" stroke-width="2"/></svg></i></div><div class="fx map"><i class="fc" style="--y:16%;--d:70s;--dl:-10s;--s:1"><svg viewBox="0 0 120 50"><path d="M18 44C6 44 4 30 16 28 14 16 30 10 38 20 44 6 66 6 70 20 80 12 98 16 96 30 112 30 112 44 98 44Z" fill="#fff" stroke="#1D1D22" stroke-width="2.6" stroke-linejoin="round"/></svg></i><i class="fc" style="--y:58%;--d:95s;--dl:-60s;--s:.7"><svg viewBox="0 0 120 50"><path d="M18 44C6 44 4 30 16 28 14 16 30 10 38 20 44 6 66 6 70 20 80 12 98 16 96 30 112 30 112 44 98 44Z" fill="#fff" stroke="#1D1D22" stroke-width="2.6" stroke-linejoin="round"/></svg></i><i class="fc" style="--y:84%;--d:80s;--dl:-35s;--s:.85"><svg viewBox="0 0 120 50"><path d="M18 44C6 44 4 30 16 28 14 16 30 10 38 20 44 6 66 6 70 20 80 12 98 16 96 30 112 30 112 44 98 44Z" fill="#fff" stroke="#1D1D22" stroke-width="2.6" stroke-linejoin="round"/></svg></i><i class="fp" style="--y:32%"><svg viewBox="0 0 160 40"><path d="M0 22H96" stroke="#1D1D22" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round"/><path d="M100 22l18-4 12-14h8l-6 14 16-2 6-6h6l-4 10 4 10h-6l-6-6-16-2 6 14h-8l-12-14z" fill="#fff" stroke="#1D1D22" stroke-width="2.4" stroke-linejoin="round"/></svg></i></div></div><canvas id="w4" aria-hidden="true"></canvas><div id="w4veil" aria-hidden="true"></div><div class="cine-hit" id="cineHit" aria-hidden="true"></div><div id="w4flash" aria-hidden="true"></div>
 <div id="splash" role="img" aria-label="KEYHUNT">
 <svg class="splArt" viewBox="0 0 300 290" aria-hidden="true">
  <ellipse class="sShadow" cx="150" cy="272" rx="78" ry="8" fill="rgba(30,58,44,.16)" style="transform-origin:150px 272px"/>
@@ -492,9 +492,9 @@ button.li{transition:background .15s}button.li:active{background:var(--card2)}
   <div class="hs" id="mCont"></div>
   <div id="mMapW">
     <div class="mapc" id="mapc"><div class="mmsg" id="mMsg"><div class="ld"></div>Cargando el mapa…</div>
-      <div class="mz"><button id="zIn" aria-label="Acercar"><svg class="i"><use href="#i-plus"/></svg></button><button id="zOut" aria-label="Alejar"><svg class="i"><use href="#i-minus"/></svg></button><button id="zRe" aria-label="Ver el mundo entero"><svg class="i"><use href="#i-expand"/></svg></button></div>
+      <svg class="mrose" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#fff" stroke="#1D1D22" stroke-width="2.4"/><path d="M24 6 28 24 24 42 20 24Z" fill="#E3593F" stroke="#1D1D22" stroke-width="2" stroke-linejoin="round"/><path d="M24 24 28 24 24 42 20 24Z" fill="#fff" stroke="#1D1D22" stroke-width="2" stroke-linejoin="round"/><path d="M6 24 24 21 42 24 24 27Z" fill="#FFE9A8" stroke="#1D1D22" stroke-width="2" stroke-linejoin="round"/><text x="24" y="5.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="7" fill="#1D1D22">N</text></svg><div class="mz"><button id="zIn" aria-label="Acercar"><svg class="i"><use href="#i-plus"/></svg></button><button id="zOut" aria-label="Alejar"><svg class="i"><use href="#i-minus"/></svg></button><button id="zRe" aria-label="Ver el mundo entero"><svg class="i"><use href="#i-expand"/></svg></button></div>
     </div>
-    <div class="leg"><span><i style="background:var(--yel)"></i>En la colección</span><span><i style="background:var(--coral)"></i>Deseos</span><span><i style="background:light-dark(#FFF4E0,#3A4D41)"></i>Pendiente</span><span id="legR" hidden><i class="lr"></i>Tu ruta</span></div>
+    <div class="leg"><span><i class="lpin"></i>En la colección</span><span><i style="background:light-dark(#FFF4E0,#3A4D41)"></i>Pendiente</span><span id="legR" hidden><i class="lr"></i>Tu ruta</span></div>
     <div id="mInfo"></div>
     <div id="mPass"></div>
   </div>
@@ -664,10 +664,9 @@ button.li{transition:background .15s}button.li:active{background:var(--card2)}
 </section>
 
 <section id="v-mas" data-t="Más" hidden>
-  <div class="lt"><span class="eb">Tu progreso</span><h1>Más</h1><p>Deseos, cronología, estadísticas y ajustes</p></div>
+  <div class="lt"><span class="eb">Tu progreso</span><h1>Más</h1><p>Cronología, estadísticas y ajustes</p></div>
   <div class="box">
     <button class="li" data-act="shareCol"><span class="ic y"><svg class="i"><use href="#i-share"/></svg></span><span class="tx"><span class="t">Compartir mi colección</span><span class="s">Una imagen con tus números y tus mejores piezas</span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
-    <button class="li" data-go="destinos"><span class="ic c"><svg class="f"><use href="#f-wish"/></svg></span><span class="tx"><span class="t">Deseos</span><span class="s" id="mmW">Los países que quieres cazar</span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
     <button class="li" data-go="diario"><span class="ic g"><svg class="i"><use href="#i-doc"/></svg></span><span class="tx"><span class="t">Cronología</span><span class="s" id="mmD">Tus llaveros en el tiempo, año a año</span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
     <button class="li" data-act="shareYear"><span class="ic c"><svg class="i"><use href="#i-spark"/></svg></span><span class="tx"><span class="t">Resumen del año</span><span class="s" id="mmY">Una imagen con las piezas del año</span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
     <button class="li" data-go="stats"><span class="ic c"><svg class="f"><use href="#f-stats"/></svg></span><span class="tx"><span class="t">Estadísticas</span><span class="s" id="mmS"></span></span><svg class="i ch"><use href="#i-chev"/></svg></button>
@@ -711,7 +710,7 @@ button.li{transition:background .15s}button.li:active{background:var(--card2)}
     <button class="tab" role="tab" data-v="coleccion" aria-label="Colección"><span class="ti"><svg aria-hidden="true"><use href="#f-col"/></svg></span><span class="tl">Colección</span></button>
     <button class="tab" role="tab" data-v="mapa" aria-label="Mundo"><span class="ti"><svg aria-hidden="true"><use href="#f-map"/></svg></span><span class="tl">Mundo</span></button>
     <button class="tab" role="tab" data-v="logros" aria-label="Trofeos"><span class="ti"><svg aria-hidden="true"><use href="#f-ach"/></svg></span><span class="tl">Trofeos</span></button>
-    <button class="tab" role="tab" data-v="mas" aria-label="Más: deseos, estadísticas y ajustes"><span class="ti"><svg aria-hidden="true"><use href="#f-more"/></svg></span><span class="tl">Más</span></button>
+    <button class="tab" role="tab" data-v="mas" aria-label="Más: cronología, estadísticas y ajustes"><span class="ti"><svg aria-hidden="true"><use href="#f-more"/></svg></span><span class="tl">Más</span></button>
   </div>
   <button class="fab" id="fab" data-act="add" aria-label="Añadir llavero" hidden><svg class="i"><use href="#i-plus"/></svg></button>
 </nav>
@@ -1645,7 +1644,6 @@ html.cine #ovD .gal::before{color:var(--b3ink)!important;font-family:var(--disp)
 .pass{border-style:dashed!important}
 .stamp{--ink:var(--b3redD)!important}
 /* ---------- piezas sueltas ---------- */
-.leg span:nth-child(2) i{background:var(--b3sky)!important}.leg span:nth-child(3) i{background:#FFFDF6!important}
 .shero::after{display:none}.shero *{color:var(--b3ink)!important}.shero .big{color:var(--b3redD)!important;font-family:var(--disp)}.shero small{color:var(--b3ink)!important;opacity:.7}
 .ach-h .tx span{color:var(--mute)!important}.ach-h .big small{color:var(--mute)!important}
 .tile.c,.scard.c{background:#F9D6CC!important}.tile.c *,.scard.c *{color:var(--b3ink)!important}
@@ -1701,6 +1699,50 @@ html.has3d .hud-front h2,html.has3d .hud-front p{position:absolute!important;wid
 .tab .ti svg{transition:transform .45s var(--b3e)!important}
 .tab:active .ti svg{transform:scale(.88)}
 .tab .tl{color:#4A4A52!important}.tab[aria-selected=true] .tl{color:var(--b3ink)!important}
+/* ---------- Mundo: mapa de tebeo ---------- */
+.mapc{border:2px solid var(--b3ink)!important;border-radius:16px!important;box-shadow:4px 4px 0 var(--b3ink)!important;background-color:#CFE7F1!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='40'%3E%3Cpath d='M6 12q5-5 10 0t10 0M38 30q5-5 10 0t10 0' fill='none' stroke='%231D1D22' stroke-opacity='.16' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")!important;background-size:64px 40px!important}
+@media (prefers-reduced-motion:no-preference){.mapc{animation:mWaves 14s linear infinite}}
+@keyframes mWaves{to{background-position:64px 40px}}
+#msvg .grat path{fill:none;stroke:#1D1D22;stroke-opacity:.12;stroke-width:1;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
+.mapc .n,.mapc .t{fill:#FFFDF6!important}.mapc .h,.mapc .th{fill:var(--b3yel)!important}
+.mapc path[data-i],.mapc circle[data-i]{stroke:var(--b3ink)!important;stroke-width:.7px!important;vector-effect:non-scaling-stroke;transition:fill .3s}
+.mapc .sel{fill:var(--b3red)!important}
+.mapc .dim{opacity:.4}
+#mRoute .rt{stroke:var(--b3ink)!important;stroke-width:1.6!important;stroke-dasharray:4 5!important;opacity:.75!important}
+#mRoute .rp .pz{transform:scale(var(--pz,1));transform-box:view-box;transform-origin:0 0}
+#mRoute .rp .ps{fill:rgba(29,29,34,.22);stroke:none}
+#mRoute .rp .pd{fill:var(--b3red);stroke:var(--b3ink);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#mRoute .rp .pc{fill:#fff;stroke:var(--b3ink);stroke-width:1.2;vector-effect:non-scaling-stroke}
+#mRoute .rp text{fill:var(--b3ink)!important;font-family:var(--disp)!important;font-weight:700!important;text-anchor:middle}
+@media (prefers-reduced-motion:no-preference){#mRoute .rp{animation:pinDrop .6s var(--b3e) var(--d) both}}
+@keyframes pinDrop{from{opacity:0;translate:0 -14px}to{opacity:1;translate:0 0}}
+.mrose{position:absolute;left:10px;top:10px;width:46px;height:46px;z-index:2;pointer-events:none;transform:rotate(-8deg)}
+.mz{border:2px solid var(--b3ink)!important;border-radius:14px!important;box-shadow:3px 3px 0 var(--b3ink)!important;background:#fff!important}
+.mz button{border-top:2px solid var(--b3ink)!important;color:var(--b3ink)!important}.mz button:first-child{border-top:0!important}.mz button:active{background:var(--b3yel)!important}
+.leg .lpin{width:12px!important;height:15px!important;border:0!important;background:none!important;display:inline-block;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M12 28C10 24 3 19 3 12a9 9 0 1 1 18 0c0 7-7 12-9 16Z' fill='%23E3593F' stroke='%231D1D22' stroke-width='2.4'/%3E%3Ccircle cx='12' cy='12' r='4' fill='%23fff' stroke='%231D1D22' stroke-width='2'/%3E%3C/svg%3E")!important;background-size:contain!important;background-repeat:no-repeat!important;vertical-align:-2px}
+.leg span:nth-child(2) i{background:#FFFDF6!important;border:1.5px solid var(--b3ink)!important}
+/* ---------- fondo con movimiento en Colección y Mundo ---------- */
+#bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .5s ease}
+html.on-col #bgfx,html.on-map #bgfx{opacity:1}
+html.cine #bgfx,html.rew #bgfx{opacity:0}
+#bgfx .bgdots{position:absolute;inset:-60px;background-image:radial-gradient(rgba(29,29,34,.11) 1.6px,transparent 2px);background-size:26px 26px}
+#bgfx .fx{position:absolute;inset:0;display:none}
+html.on-col #bgfx .fx.col,html.on-map #bgfx .fx.map{display:block}
+#bgfx i{position:absolute;display:block;opacity:.55}
+#bgfx .ft{left:var(--x);bottom:-80px;width:34px;height:44px}
+#bgfx .fc{left:0;top:var(--y);width:120px;height:50px;transform:scale(var(--s))}
+#bgfx .fp{left:0;top:var(--y);width:160px;height:40px;opacity:.6}
+#bgfx svg{width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:no-preference){
+ #bgfx .bgdots{animation:bgDrift 30s linear infinite}
+ #bgfx .ft{animation:ftUp var(--d) linear var(--dl) infinite}
+ #bgfx .fc{animation:fcX var(--d) linear var(--dl) infinite}
+ #bgfx .fp{animation:fpX 26s linear -6s infinite}}
+@keyframes bgDrift{to{transform:translate(26px,26px)}}
+@keyframes ftUp{0%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-55vh) rotate(calc(var(--r) * -1))}100%{transform:translateY(-115vh) rotate(var(--r))}}
+@keyframes fcX{from{transform:translateX(-140px) scale(var(--s))}to{transform:translateX(calc(100vw + 40px)) scale(var(--s))}}
+@keyframes fpX{0%{transform:translateX(-170px) translateY(0)}50%{transform:translateX(50vw) translateY(-14px)}100%{transform:translateX(calc(100vw + 20px)) translateY(0)}}
+html.on-col main,html.on-map main{position:relative;z-index:1}
 /* movimiento suave por defecto */
 @media (prefers-reduced-motion:reduce){.tab-ind,.btn,.kc4{transition:none!important}.hud-front.flip h2,.hud-front.flip p,.hud-front.flip .rzc{animation:none}}
 </style>

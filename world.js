@@ -208,7 +208,7 @@ function sync(){if(!ok)return;const L_=pickItems(),sig=L_.map(i=>i.id+(i.fotos[0
   pages=Math.floor(tags.length/PER)+1;if(tags.length&&tags.length%PER!==0)pages=Math.ceil(tags.length/PER);
   if(first&&tags.length){pg=pgT=Math.max(0,Math.ceil(tags.length/PER)-1)}
   pgT=clamp(Math.round(pgT),0,pages-1);
-  if(pendingHang){const t=tags.find(x=>x.it.id===pendingHang);if(t){pendingHang=null;pgT=t.page;faceFront(t);t.born=performance.now()+700;t.fx=1}}
+  if(pendingHang){const t=tags.find(x=>x.it.id===pendingHang);if(t){pendingHang=null;pgT=t.page;faceFront(t);t.born=performance.now()+hangDelay;t.fx=1}}
   lastPg=-1;if(tags.length)intro();kick()}
 function hookFrame(t){const th=t.f*Math.PI/2+rot,n=[Math.sin(th),Math.cos(th)],tg=[Math.cos(th),-Math.sin(th)];return{th,n,tg,u:(t.s?1:-1)*TUS,y:TY0-t.r*TRS,ox:t.page*PITCH}}
 function slotPos(t){const h=hookFrame(t),d=TR+TLP*.72;return[h.ox+h.n[0]*d+h.tg[0]*h.u,h.y-.02,h.n[1]*d+h.tg[1]*h.u]}
@@ -461,7 +461,8 @@ function bindHub(el){
   el.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();spin(e.key==='ArrowLeft'?-1:1)}})}
 function tapTag(k){const tg=tags[k];idle=0;vel*=.2;tg.psiV+=3;Snd.pop();const p=slotPos(tg);spawnBurst(p[0],p[1]-.6,p[2]+.3,RM()?0:10,[[.89,.35,.25],[1,.913,.659]],1);emit('open',tg.it)}
 function spin(dir){if(zoomT>1.02)setZoom(1);pgT=clamp(Math.round(pgT)+dir,0,pages-1);idle=0;kick()}
-function hang(id){zoomT=1;panT=[0,0];pendingHang=id;idle=0;const t=tags.find(x=>x.it.id===id);if(t){pendingHang=null;pgT=t.page;faceFront(t);t.born=performance.now()+700;t.fx=1}kick()}
+function hang(id,delay){zoomT=1;panT=[0,0];pendingHang=id;hangDelay=delay||700;idle=0;const t=tags.find(x=>x.it.id===id);if(t){pendingHang=null;pgT=t.page;faceFront(t);t.born=performance.now()+hangDelay;t.fx=1}kick()}
+let hangDelay=700;
 
 /* ---------- ficha: inspección cinemática ---------- */
 function inspect(it){if(!ok)return false;const t={it,phi:0,phiV:0,psi:0,psiV:0};tagTex(t);
@@ -490,7 +491,7 @@ function drop(it){if(!ok||!it)return false;const t={it,phi:0,phiV:0,psi:0,psiV:0
 let prevMode='hub';
 function startReward(){prevMode=mode==='reward'?prevMode:mode;mode='reward';moodT=.25;document.documentElement.classList.add('rew');Snd.fanfare();
   if(!RM()){spawnBurst(0,1.4,0,46,[[.89,.35,.25],[1,.913,.659],[.663,.827,.902],[.61,.77,.63]],2.4)}kick()}
-function endReward(){if(!rew)return;rew=null;document.documentElement.classList.remove('rew');mode=prevMode==='reward'?'hub':prevMode;if(mode==='trophy'&&!show)mode='hub';moodT=mode==='inspect'?.6:0;emit('rewardEnd');kick()}
+function endReward(){if(!rew)return;if(rew.kind==='new'&&rew.t0){const tg=tags.find(x=>x.it.id===rew.t0.it.id);if(tg&&tg.born&&tg.born>performance.now())tg.born=performance.now()+250}rew=null;document.documentElement.classList.remove('rew');mode=prevMode==='reward'?'hub':prevMode;if(mode==='trophy'&&!show)mode='hub';moodT=mode==='inspect'?.6:0;emit('rewardEnd');kick()}
 
 /* ---------- sala de trofeos: la última medalla gira sobre su pedestal ---------- */
 let show=null;

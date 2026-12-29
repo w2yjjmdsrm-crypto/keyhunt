@@ -95,11 +95,11 @@ function confirmBox(t,p,ok,danger){return new Promise(res=>{$('#cT').textContent
   const done=v=>{closeOv($('#ovC'));res(v)};b.onclick=()=>done(true);$('#cNo').onclick=()=>done(false);$('#ovC').onclick=e=>{if(e.target.id==='ovC')done(false)};openOv('ovC')})}
 
 /* ---------- Navegación ---------- */
-const VIEWS=['inicio','coleccion','mapa','stats','destinos','logros','ajustes','mas','diario'];
+const VIEWS=['inicio','coleccion','mapa','stats','logros','ajustes','mas','diario'];/* «Deseos» retirado: los datos de destinos se conservan, solo deja de mostrarse */
 const SUB=['stats','ajustes','diario','destinos'];
 const wide=()=>matchMedia('(min-width:900px)').matches;
 const fromHash=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
-function show(v){const prev=cur;cur=v;document.documentElement.classList.toggle('on-hub',v==='inicio');document.documentElement.classList.toggle('on-trophy',v==='logros');if(window.W4&&W4.ok){if(v==='logros')trophyShow();else W4.endShowcase()}if(window.W4)W4.setActive((v==='inicio'||v==='logros')&&window.scrollY<innerHeight*.35);VIEWS.forEach(k=>$('#v-'+k).hidden=k!==v);const sec=$('#v-'+v);if(prev!==v||!sec.classList.contains('enter')){sec.classList.remove('enter');void sec.offsetWidth;sec.classList.add('enter')}if(v==='inicio'&&!heroDone){heroDone=true;animHero()}
+function show(v){const prev=cur;cur=v;document.documentElement.classList.toggle('on-hub',v==='inicio');document.documentElement.classList.toggle('on-col',v==='coleccion');document.documentElement.classList.toggle('on-map',v==='mapa');document.documentElement.classList.toggle('on-trophy',v==='logros');if(window.W4&&W4.ok){if(v==='logros')trophyShow();else W4.endShowcase()}if(window.W4)W4.setActive((v==='inicio'||v==='logros')&&window.scrollY<innerHeight*.35);VIEWS.forEach(k=>$('#v-'+k).hidden=k!==v);const sec=$('#v-'+v);if(prev!==v||!sec.classList.contains('enter')){sec.classList.remove('enter');void sec.offsetWidth;sec.classList.add('enter')}if(v==='inicio'&&!heroDone){heroDone=true;animHero()}
   $$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v||(t.dataset.v==='mas'&&SUB.includes(v))));
   $('#navT').textContent=$('#v-'+v).dataset.t;$('#navBack').hidden=!(SUB.includes(v)&&!wide());
   if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);window.scrollTo(0,0);onScroll();updFab();placeInd();
@@ -157,8 +157,7 @@ function renderInicio(){
   $('#dTwo').innerHTML=has?(top?`<button class="tile" data-pais="${esc(top.k)}"><span class="lb">País estrella</span><span class="fl">${top.f||I('flag')}</span><h3>${esc(top.n)}</h3><span class="s">${pl(top.v,'llavero','llaveros')}</span></button>`:`<div class="tile"><span class="lb">País estrella</span><span class="fl">${I('flag')}</span><h3>Aún ninguno</h3><span class="s">Indica el país de tus llaveros</span></div>`)+`
     <button class="tile c" data-miss="1"><span class="lb">Por descubrir</span><span class="n">${TOTAL-s.np}</span><h3>países sin llavero</h3><span class="s">Ver los pendientes</span></button>`:'';
   const nx=nextDest();
-  $('#dDestW').innerHTML=nx?`<button class="wishc" data-go="destinos"><span class="fe">${flag(nx.iso)}</span><span style="flex:1;min-width:0"><span class="lb">Primero en tus deseos</span><h3>${esc(BYISO[nx.iso].n)}</h3><span class="s">${esc(nx.nota||CN(BYISO[nx.iso].c))}</span></span>${CH}</button>`
-    :(has&&canWrite?`<button class="wishc" data-go="destinos"><span class="ic c"><svg class="f"><use href="#f-wish"/></svg></span><span style="flex:1;min-width:0"><span class="lb">Deseos</span><h3>¿Qué llavero te falta?</h3><span class="s">Apunta los países que buscas</span></span>${CH}</button>`:'');
+  $('#dDestW').innerHTML='';
   if(has){const L=achs(),done=L.filter(a=>a.done),next=L.filter(a=>!a.done).sort((a,b)=>b.c/b.g-a.c/a.g)[0];
     const show3=done.slice(-3).reverse();
     $('#dMileW').innerHTML=`<div class="sec"><h2>Hitos</h2><button data-go="logros">Ver insignias${I('chev')}</button></div><button class="mile" data-go="logros"><span class="pins">${(show3.length?show3:[next]).map(a=>pin(a)).join('')}</span><span class="tx"><b>${done.length} de ${L.length} insignias</b><span>${next?'Siguiente: '+esc(next.t)+' · '+next.c+' de '+next.g:'¡Colección de insignias completa!'}</span>${next?`<div class="pb"><i style="width:${next.c/next.g*100}%"></i></div>`:''}</span></button>`}
@@ -392,12 +391,13 @@ function buildMap(){
   let h='';const have=new Set();
   for(const k in MAP.paths){const iso=KEYFIX[k]||k.toUpperCase(),d=MAP.paths[k]&&MAP.paths[k].path;if(typeof d!=='string')continue;have.add(iso);h+=`<path d="${esc(d)}" data-i="${esc(iso)}"><title>${esc(BYISO[iso]?BYISO[iso].n:TERR[iso]||MAP.paths[k].name||iso)}</title></path>`}
   for(const iso in MICRO){if(have.has(iso)||!(BYISO[iso]||TERR[iso]))continue;const[x,y]=proj(MICRO[iso][0],MICRO[iso][1]);h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" data-i="${iso}"><title>${esc(BYISO[iso]?BYISO[iso].n:TERR[iso])}</title></circle>`}
+  let gr='<g class="grat" aria-hidden="true">';for(let i=1;i<12;i++){const x=(W*i/12).toFixed(1);gr+=`<path d="M${x} 0V${H}"/>`}for(let i=1;i<8;i++){const y=(H*i/8).toFixed(1);gr+=`<path d="M0 ${y}H${W}"/>`}gr+='</g>';h=gr+h;
   const c=$('#mapc');$('#mMsg').hidden=true;document.getElementById('msvg')?.remove();
   c.insertAdjacentHTML('afterbegin',`<svg id="msvg" viewBox="${VB0.join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa del mundo con los países de la colección">${h}</svg>`);
   mapBuilt=true;bindMap();colorMap();if(lc)focusCont(lc);
 }
 function mapCls(iso){
-  if(BYISO[iso])return S&&S.m.has(iso)?'h':dest.has(iso)?'w':'n';
+  if(BYISO[iso])return S&&S.m.has(iso)?'h':'n';
   if(TERR[iso])return S&&S.tm.has(iso)?'th':'t';return't';
 }
 function colorMap(){if(!mapBuilt)return;$$('#msvg [data-i]').forEach(el=>{const iso=el.dataset.i,c=(BYISO[iso]&&BYISO[iso].c)||TERRC[iso]||'';
@@ -414,13 +414,13 @@ function drawRoute(){const svg=document.getElementById('msvg');if(!svg||!S)retur
   const w=MAP.width,u=w/1000;let g=`<g id="mRoute" aria-hidden="true">`;
   for(let k=1;k<L.length;k++){const[a,b]=[L[k-1][1],L[k][1]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],dl=Math.hypot(dx,dy)||1,bend=Math.min(dl*.28,120*u);
     const cx=mx-dy/dl*bend,cy=my+dx/dl*bend-bend*.3;g+=`<path class="rt" style="--d:${(k*.35).toFixed(2)}s" d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}"/>`}
-  L.forEach(([iso,c],k)=>{g+=`<g class="rp" style="--d:${(k*.35).toFixed(2)}s" transform="translate(${c[0].toFixed(1)} ${c[1].toFixed(1)})"><circle r="${(7*u).toFixed(1)}"/><text y="${(2.6*u).toFixed(1)}" font-size="${(8*u).toFixed(1)}">${k+1}</text></g>`});
+  L.forEach(([iso,c],k)=>{const q=u*1.15;g+=`<g class="rp" style="--d:${(k*.35).toFixed(2)}s" transform="translate(${c[0].toFixed(1)} ${c[1].toFixed(1)})"><g class="pz"><ellipse class="ps" cx="0" cy="0" rx="${(4*q).toFixed(1)}" ry="${(1.6*q).toFixed(1)}"/><path class="pd" d="M0 0C${(-2*q).toFixed(1)} ${(-4*q).toFixed(1)} ${(-8*q).toFixed(1)} ${(-8*q).toFixed(1)} ${(-8*q).toFixed(1)} ${(-14*q).toFixed(1)}A${(8*q).toFixed(1)} ${(8*q).toFixed(1)} 0 1 1 ${(8*q).toFixed(1)} ${(-14*q).toFixed(1)}C${(8*q).toFixed(1)} ${(-8*q).toFixed(1)} ${(2*q).toFixed(1)} ${(-4*q).toFixed(1)} 0 0Z"/><circle class="pc" cy="${(-14*q).toFixed(1)}" r="${(5.4*q).toFixed(1)}"/><text y="${(-11.2*q).toFixed(1)}" font-size="${(7.6*q).toFixed(1)}">${k+1}</text></g></g>`});
   const nx=nextDest();if(nx){const c=ctrOf(nx.iso);if(c)g+=`<g class="rw" transform="translate(${c[0].toFixed(1)} ${c[1].toFixed(1)})"><circle class="w1" r="${(10*u).toFixed(1)}"/><circle class="w2" r="${(4*u).toFixed(1)}"/></g>`}
   g+='</g>';svg.insertAdjacentHTML('beforeend',g);
   const legR=document.getElementById('legR');if(legR)legR.hidden=L.length<2}
 function setVB(){vb[2]=Math.max(VB0[2]/14,Math.min(VB0[2],vb[2]));vb[3]=vb[2]*VB0[3]/VB0[2];
   const mx=VB0[2]*.05;vb[0]=Math.max(-mx,Math.min(VB0[2]-vb[2]+mx,vb[0]));vb[1]=Math.max(-VB0[3]*.05,Math.min(VB0[3]-vb[3]+VB0[3]*.05,vb[1]));
-  $('#msvg').setAttribute('viewBox',vb.map(n=>n.toFixed(2)).join(' '))}
+  const sv=$('#msvg');sv.setAttribute('viewBox',vb.map(n=>n.toFixed(2)).join(' '));sv.style.setProperty('--pz',Math.max(.22,vb[2]/VB0[2]).toFixed(3))}
 function zoomAt(f,px,py){const w=vb[2]*f;if(w<VB0[2]/14||w>VB0[2]*1.0001){if(f>1){vb=[...VB0];setVB()}return}
   vb[0]=px-(px-vb[0])*f;vb[1]=py-(py-vb[1])*f;vb[2]=w;setVB()}
 function toSvg(cx,cy){const r=$('#msvg').getBoundingClientRect(),s=Math.min(r.width/vb[2],r.height/vb[3]),ox=(r.width-vb[2]*s)/2,oy=(r.height-vb[3]*s)/2;return[vb[0]+(cx-r.left-ox)/s,vb[1]+(cy-r.top-oy)/s,s]}
@@ -448,12 +448,11 @@ function focusCont(k){if(!mapBuilt)return;if(!k){vb=[...VB0];setVB();return}cons
 function selectCountry(iso){sel=iso;colorMap();renderMapInfo()}
 function renderMapInfo(){
   const el=$('#mInfo');if(!sel){el.innerHTML='<p class="note" style="text-align:center;margin:14px 0 0">Toque un país para ver sus piezas. Pellizque o use + y − para acercar.</p>';return}
-  const p=BYISO[sel],nm=p?p.n:(TERR[sel]||sel),cont=p?p.c:TERRC[sel],n=p?(S.m.get(sel)||0):(S.tm.get(sel)||0),d=dest.get(sel);
+  const p=BYISO[sel],nm=p?p.n:(TERR[sel]||sel),cont=p?p.c:TERRC[sel],n=p?(S.m.get(sel)||0):(S.tm.get(sel)||0),d=null;
   const list=items.filter(i=>keyOf(i)===sel).sort((a,b)=>(b.creado||'').localeCompare(a.creado||''));
   const st=n?['h','check','En la colección']:d?['w','wish','En tus deseos']:['n','dots','Pendiente'];
   let b='';
   if(n)b+=`<button class="btn p" data-mi="ver">Ver ${pl(n,'pieza','piezas')}</button>`;
-  if(p&&!n&&canWrite)b+=d?`<button class="btn s" data-mi="dest">${I('wish')}Editar deseo</button>`:`<button class="btn s" data-mi="dest">${I('wish')}Añadir a deseos</button>`;
   if(canWrite)b+=`<button class="btn" data-mi="add">${I('plus')}Añadir pieza</button>`;
   el.innerHTML=`<div class="minfo"><div class="r"><span class="big">${p?flag(sel):I('flag')}</span><span style="flex:1;min-width:0"><h3>${esc(nm)}</h3><div class="s">${esc(CN(cont))}${p?'':' · territorio'} · ${n?pl(n,'llavero','llaveros'):'ningún llavero todavía'}</div><span class="stc ${st[0]}">${I(st[1])}${st[2]}</span></span><button class="x" data-mi="x" aria-label="Cerrar">${I('x')}</button></div>${list.length?`<div class="mph">${list.slice(0,12).map(i=>`<button data-id="${esc(i.id)}" aria-label="${esc(i.nombre)}">${i.fotos[0]?`<img src="${url(i.fotos[0])}" alt="">`:ICO}</button>`).join('')}</div>`:''}${b?`<div class="acts" style="margin:0">${b}</div>`:''}</div>`;
 }
@@ -554,7 +553,7 @@ function renderStats(){
 }
 
 /* ---------- Próximo destino ---------- */
-function nextDest(){const l=[...dest.values()].filter(d=>!S.m.has(d.iso)&&BYISO[d.iso]);return l.find(d=>d.proximo)||null}
+function nextDest(){return null}
 function renderDestinos(){
   if(!S)return;const list=[...dest.values()].filter(d=>BYISO[d.iso]),pend=list.filter(d=>!S.m.has(d.iso)).sort((a,b)=>(b.proximo-a.proximo)||BYISO[a.iso].n.localeCompare(BYISO[b.iso].n,'es')),done=list.filter(d=>S.m.has(d.iso));
   $('#xSub').textContent=list.length?`${pl(pend.length,'país en la lista','países en la lista')} · ${pl(done.length,'deseo cumplido','deseos cumplidos')}`:'Países de los que quieres un llavero';
@@ -608,9 +607,7 @@ const ACH=[
   {id:'viaj',t:'Cazador de llaveros',d:'Comprados por él en 10 países',ic:'plane',f:s=>[s.bought,10]},
   {id:'gift',t:'Muy querido',d:'10 llaveros regalados',ic:'gift',f:s=>[s.orig.regalo,10]},
   {id:'photo',t:'Buen archivo',d:'10 llaveros con foto',ic:'camera',f:s=>[s.withPhoto,10]},
-  {id:'dest',t:'Deseo cumplido',d:'Consigue un país de su lista de deseos',ic:'pin',f:s=>[s.destDone,1]},
   {id:'fav',t:'Joyas de la colección',d:'5 llaveros favoritos',ic:'star',f:s=>[items.filter(i=>i.fav).length,5]},
-  {id:'dest3',t:'Sueños cumplidos',d:'Consigue 3 países de su lista de deseos',ic:'pin',f:s=>[s.destDone,3]},
   {id:'story',t:'Cuentacuentos',d:'5 llaveros con su historia escrita',ic:'doc',f:s=>[items.filter(i=>i.notas).length,5]},
   {id:'allph',t:'Archivo completo',d:'Todas las piezas con foto (mínimo 10)',ic:'camera',f:s=>[s.withPhoto,Math.max(10,s.n)]},
   {id:'serie',t:'Primera serie',d:'3 piezas en una misma serie',ic:'col',f:s=>{const c={};items.forEach(i=>{if(i.serie)c[i.serie]=(c[i.serie]||0)+1});const b=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return[b?b[1]:0,3,b?b[0]:'']}},
@@ -665,10 +662,10 @@ function renderLogros(){
 function celebrate(a){if(kcBusy){achQ=a;return}const el=$('#cel');if(window.W4&&W4.ok){W4.reward({svg:pinSvg(a),t:a.t});el.classList.add('w4')}$('#celPin').innerHTML=pin({...a,done:true});$('#celT').textContent=a.t;$('#celP').textContent=a.d;
   $('#conf').innerHTML=reduce()?'':Array.from({length:28},(_,k)=>{const an=Math.random()*Math.PI*2,ds=90+Math.random()*100;return`<i style="--dx:${(Math.cos(an)*ds).toFixed(0)}px;--dy:${(Math.sin(an)*ds-30).toFixed(0)}px;--r:${(Math.random()*540-270).toFixed(0)}deg;background:${['#FFD43B','#FF7A59','#8FAE84','#FFF4E0'][k%4]};animation-delay:${(Math.random()*.15).toFixed(2)}s"></i>`}).join('');
   el.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')))}
-let kcBlob=null,kcBusy=false,kcT=null,achQ=null;
+let kcBlob=null,kcBusy=false,kcT=null,achQ=null,kcAfter=null;
 async function kcPrep(){if(kcBlob)return;try{const r=await fetch('celebracion.gif');if(r.ok)kcBlob=await r.blob()}catch(_){}}
 function celebrateNew(nit){
-  const ni=nit||(justId&&byId.get(justId));if(window.W4&&W4.ok&&ni){kcBusy=true;clearTimeout(kcT);if(cur!=='inicio'){show('inicio')}window.scrollTo(0,0);W4.hang(ni.id||justId);const b=$('#kc4');if(b){$('#kc4N').textContent=ni.nombre;{const pp=$('#kc4P');if(pp){const pl=[ni.ciudad,ni.pais||(ni.p&&ni.p.n)].filter(Boolean).join(', ');pp.textContent=pl;pp.hidden=!pl}}b.hidden=false;requestAnimationFrame(()=>b.classList.add('on'))}kcT=setTimeout(()=>{if(b){b.classList.remove('on');setTimeout(()=>{b.hidden=true},400)}kcBusy=false;if(achQ){const a=achQ;achQ=null;setTimeout(()=>celebrate(a),300)}},2700);return}
+  const ni=nit||(justId&&byId.get(justId));if(window.W4&&W4.ok&&ni){kcBusy=true;clearTimeout(kcT);if(cur!=='inicio'){show('inicio')}window.scrollTo(0,0);const hid=ni.id||justId;W4.hang(hid,2900);const dropped=W4.drop(ni);const b=$('#kc4');if(b){const k1=b.querySelector('.k1');if(k1)k1.textContent=dropped?'¡Llavero conseguido!':'Colgado en tu expositor';$('#kc4N').textContent=ni.nombre;{const pp=$('#kc4P');if(pp){const pl=[ni.ciudad,ni.pais||(ni.p&&ni.p.n)].filter(Boolean).join(', ');pp.textContent=pl;pp.hidden=!pl}}b.hidden=false;requestAnimationFrame(()=>b.classList.add('on'))}const after=()=>{kcAfter=null;clearTimeout(kcT);if(b){const k1=b.querySelector('.k1');if(k1)k1.textContent='Colgado en tu expositor'}kcT=setTimeout(()=>{if(b){b.classList.remove('on');setTimeout(()=>{b.hidden=true},400)}kcBusy=false;if(achQ){const a=achQ;achQ=null;setTimeout(()=>celebrate(a),300)}},1700)};if(dropped){kcAfter=after;kcT=setTimeout(after,9000)}else after();return}
   const el=$('#kc'),img=$('#kcImg'),rm=reduce();kcBusy=true;clearTimeout(kcT);
   if(img.dataset.u){URL.revokeObjectURL(img.dataset.u);img.dataset.u=''}
   if(rm)img.src='celebracion-fija.png';else if(kcBlob){const u=URL.createObjectURL(kcBlob);img.dataset.u=u;img.src=u}else img.src='celebracion.gif?v='+Date.now();
@@ -1041,7 +1038,7 @@ window.KH4API={items:()=>items,url,CUT,NO,no:id=>S&&S.no.get(id),flag,vitIds:()=
 (function(){const cv=document.getElementById('w4'),hub=document.getElementById('hub');if(!window.W4||!cv||!hub)return;
   const ok=W4.init(cv);if(!ok){document.documentElement.classList.add('no3d');return}
   W4.bindHub(hub);W4.bindInspect(document.getElementById('cineHit'));
-  W4.on('page',renderPage);W4.on('hover',renderHover);{const zb=$('#hZoom');if(zb){zb.addEventListener('click',()=>W4.setZoom(W4.zoom>1.02?1:2.4));W4.on('zoom',z=>{const on=z>1.02;zb.setAttribute('aria-pressed',String(on));zb.setAttribute('aria-label',on?'Alejar':'Acercar');zb.classList.toggle('on',on);hub.style.touchAction=on?'none':'pan-y';document.documentElement.classList.toggle('hubzoom',on)})}}{const th=document.getElementById('trophyHit');if(th)th.addEventListener('click',()=>W4.tapShow())}renderPage(W4.page);W4.on('open',it=>openDetail(it.id));W4.on('rewardEnd',()=>{const el=$('#cel');if(!el.hidden&&el.classList.contains('w4'))closeCel()});
+  W4.on('page',renderPage);W4.on('hover',renderHover);{const zb=$('#hZoom');if(zb){zb.addEventListener('click',()=>W4.setZoom(W4.zoom>1.02?1:2.4));W4.on('zoom',z=>{const on=z>1.02;zb.setAttribute('aria-pressed',String(on));zb.setAttribute('aria-label',on?'Alejar':'Acercar');zb.classList.toggle('on',on);hub.style.touchAction=on?'none':'pan-y';document.documentElement.classList.toggle('hubzoom',on)})}}{const th=document.getElementById('trophyHit');if(th)th.addEventListener('click',()=>W4.tapShow())}renderPage(W4.page);W4.on('open',it=>openDetail(it.id));W4.on('rewardEnd',()=>{if(kcAfter){kcAfter()}const el=$('#cel');if(!el.hidden&&el.classList.contains('w4'))closeCel()});
   $$('[data-spin]').forEach(b=>b.addEventListener('click',()=>W4.spin(+b.dataset.spin)));$('#hfGo').addEventListener('click',()=>{const id=$('#hfGo').dataset.id;if(id)openDetail(id)});
   const sb=$('#hSnd');const sy=()=>{sb.setAttribute('aria-pressed',String(W4.Snd.on));sb.classList.toggle('on',W4.Snd.on)};sy();sb.addEventListener('click',()=>{W4.Snd.set(!W4.Snd.on);sy();toast(W4.Snd.on?'Sonidos activados':'Sonidos desactivados')});
   let hh=false;const hint=()=>{if(hh)return;hh=true;const h=$('#hHint');if(h)h.classList.add('gone')};hub.addEventListener('pointerdown',hint,{once:true});
@@ -1099,7 +1096,7 @@ fillSelects();show(fromHash());S=compute();render();
     if(!s.metadata.fromCache){clearTimeout(tm);status('')}
     const wasLoaded=loaded;loaded=true;render();appReady();
     const own=new Set(items.filter(i=>i.p).map(i=>i.p.iso));
-    if(wasLoaded&&prevOwned){for(const iso of own)if(!prevOwned.has(iso)){pulse.add(iso);setTimeout(()=>{pulse.delete(iso);colorMap()},4200);if(dest.has(iso))setTimeout(()=>toast('¡Deseo cumplido! '+flag(iso)+' '+BYISO[iso].n),500)}colorMap()}
+    if(wasLoaded&&prevOwned){for(const iso of own)if(!prevOwned.has(iso)){pulse.add(iso);setTimeout(()=>{pulse.delete(iso);colorMap()},4200);}colorMap()}
     prevOwned=own;checkNewAch();
     if(detId&&!$('#ovD').hidden){if(byId.has(detId))openDetail(detId);else closeOv($('#ovD'))}
   },err=>{clearTimeout(tm);loaded=true;status(err.code==='revoked'?'':'No se pudo cargar la colección. Vuelve a abrir la app más tarde.');render();appReady()});
